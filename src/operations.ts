@@ -235,6 +235,29 @@ export const OPERATIONS: Record<string, Operation> = {
   },
   list_payments: { method: "GET", path: "/user/{user_id}/monetary-account/{account_id}/payment", scope: "user" },
 
+  // Internal transfers to the partner
+  create_internal_transfer: {
+    method: "POST",
+    path: "/user/{user_id}/monetary-account/{account_id}/partner-transfer-internal",
+    scope: "user",
+    body: (a) =>
+      pick(a, ["merchant_reference"], {
+        amount: { value: str(a.amount), currency: str(a.currency, "EUR") },
+        counterparty_alias: { type: "IBAN", value: str(a.counterparty_iban), name: str(a.counterparty_name) },
+        description: str(a.description),
+      }),
+  },
+  get_internal_transfer: {
+    method: "GET",
+    path: "/user/{user_id}/monetary-account/{account_id}/partner-transfer-internal/{internal_transfer_id}",
+    scope: "user",
+  },
+  list_internal_transfers: {
+    method: "GET",
+    path: "/user/{user_id}/monetary-account/{account_id}/partner-transfer-internal",
+    scope: "user",
+  },
+
   // bunq.me tabs
   create_bunqme_tab: {
     method: "POST",
