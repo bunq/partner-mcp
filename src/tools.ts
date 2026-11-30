@@ -917,6 +917,62 @@ export const TOOLS = [
     },
   },
 
+  // ── Internal transfers to the partner ──────────────────────────────────────
+  {
+    name: "create_internal_transfer",
+    description:
+      "Moves money from a monetary account of a provisioned user to one of your own (partner) " +
+      "bunq accounts, without the user's device signature (partner-transfer-internal). " +
+      "counterparty_iban must be the IBAN of a bunq monetary account of your company; any other " +
+      "counterparty fails with a 400. Returns the ID of the internal transfer, not of the payment. " +
+      "To pay anyone else for the user, use create_payment with the user's device signature.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        user_id: { type: "number", description: DESCRIPTION_USER_ID },
+        account_id: { type: "number", description: "Monetary account of the provisioned user that pays." },
+        amount: { type: "string", description: "Amount as decimal string (e.g. '10.00')." },
+        currency: { type: "string", description: "ISO-4217 currency code.", default: "EUR" },
+        description: { type: "string", description: "Payment description. Required, can be empty." },
+        counterparty_iban: { type: "string", description: "IBAN of your own bunq monetary account." },
+        counterparty_name: { type: "string", description: "Name of the account holder." },
+        merchant_reference: {
+          type: "string",
+          description: "Optional merchant reference for tracking.",
+        },
+      },
+      required: ["user_id", "account_id", "amount", "description", "counterparty_iban"],
+    },
+  },
+  {
+    name: "get_internal_transfer",
+    description: "Gets one internal transfer to your own account, with its payment.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        user_id: { type: "number", description: DESCRIPTION_USER_ID },
+        account_id: { type: "number", description: "Monetary account ID of the provisioned user." },
+        internal_transfer_id: {
+          type: "number",
+          description: "ID of the internal transfer (returned by create_internal_transfer).",
+        },
+      },
+      required: ["user_id", "account_id", "internal_transfer_id"],
+    },
+  },
+  {
+    name: "list_internal_transfers",
+    description: "Lists the internal transfers to your own account from a monetary account of a provisioned user.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        user_id: { type: "number", description: DESCRIPTION_USER_ID },
+        account_id: { type: "number", description: "Monetary account ID of the provisioned user." },
+      },
+      required: ["user_id", "account_id"],
+    },
+  },
+
   // ── bunq.me Tabs ────────────────────────────────────────────────────────────
   {
     name: "create_bunqme_tab",

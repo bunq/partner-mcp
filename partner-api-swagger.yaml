@@ -226,6 +226,89 @@ components:
           example: 42
           description: The ID of the latest event for the bunq.me tab.
 
+    PartnerTransferInternal:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 85
+          description: The ID of the internal transfer.
+        created:
+          type: string
+          format: date-time
+          example: "2026-11-30 01:18:51.357934"
+        updated:
+          type: string
+          format: date-time
+          example: "2026-11-30 01:18:51.357934"
+        monetary_account_id:
+          type: integer
+          example: 2706
+          description: The monetary account of the provisioned user that paid the internal transfer.
+        partner_user_provision_id:
+          type: integer
+          example: 452
+          description: The partner user provision of the user whose monetary account paid the internal transfer.
+        payment:
+          type: object
+          description: |
+            The payment of the internal transfer. It has the same fields as a payment of
+            `GET /user/{userId}/monetary-account/{accountId}/payment/{paymentId}`.
+          properties:
+            id:
+              type: integer
+              example: 853
+            created:
+              type: string
+              format: date-time
+              example: "2026-11-30 01:18:51.333556"
+            monetary_account_id:
+              type: integer
+              example: 2706
+            amount:
+              type: object
+              properties:
+                value:
+                  type: string
+                  example: "-10.00"
+                currency:
+                  type: string
+                  example: "EUR"
+            description:
+              type: string
+              example: "Monthly fee"
+            type:
+              type: string
+              example: "BUNQ"
+            sub_type:
+              type: string
+              example: "PAYMENT"
+            merchant_reference:
+              type:
+              - string
+              - 'null'
+              example:
+            counterparty_alias:
+              type: object
+              description: Your account that received the internal transfer.
+              properties:
+                iban:
+                  type: string
+                  example: "NL03BUNQ2025112661"
+                display_name:
+                  type: string
+                  example: "Partner B.V."
+            balance_after_mutation:
+              type: object
+              description: Balance of the account of the user after the internal transfer.
+              properties:
+                value:
+                  type: string
+                  example: "90.00"
+                currency:
+                  type: string
+                  example: "EUR"
+
     Error:
       type: object
       properties:
@@ -4176,6 +4259,9 @@ paths:
         counterparty is a bunq settlement account.
 
         How to create the signature on the device: see the **Sign a Request with the Device** guide.
+
+        To move money from a provisioned user to your own bunq account without the device
+        signature, use **Create Internal Transfer to Your Account** (`partner-transfer-internal`).
       security:
       - SessionAuth: []
       - ClientSignature: []
@@ -4643,6 +4729,306 @@ paths:
                       longitude: 4.9041
                       altitude: 0
                       radius: 0
+
+  /user/{userId}/monetary-account/{accountId}/partner-transfer-internal:
+    post:
+      tags:
+      - Payment Management
+      summary: Create Internal Transfer to Your Account
+      description: |
+        Move money from the monetary account of a provisioned user to one of your own bunq
+        accounts. This call needs no device signature of the user.
+
+        **Rules:**
+        - Call it in the session of the provisioned user (the API key that the user granted to
+          you). In your own session the monetary account is not found (404).
+        - `counterparty_alias` must be the IBAN of a bunq monetary account of your company. Another
+          bunq account, an external IBAN, or an alias that is not an IBAN fails with a 400.
+        - The fields are flat, the same as for Create Payment. A nested `payment` object fails.
+        - The partner user provision and the API key of the user must be active.
+
+        To pay anyone else for the user, use Create Payment with the device signature of the user.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID of the provisioned user.
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID of the monetary account of the provisioned user that pays.
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - amount
+              - counterparty_alias
+              - description
+              properties:
+                amount:
+                  type: object
+                  description: Amount to transfer. Must be more than 0 and not more than the balance.
+                  required:
+                  - value
+                  - currency
+                  properties:
+                    value:
+                      type: string
+                      example: "10.00"
+                      description: Amount in decimal format
+                    currency:
+                      type: string
+                      example: "EUR"
+                      description: ISO 4217 currency code. Must be the currency of the account.
+                counterparty_alias:
+                  type: object
+                  description: The IBAN of your bunq monetary account that receives the money.
+                  required:
+                  - type
+                  - value
+                  properties:
+                    type:
+                      type: string
+                      enum: [IBAN]
+                      example: "IBAN"
+                    value:
+                      type: string
+                      example: "NL03BUNQ2025112661"
+                      description: IBAN of a bunq monetary account of your company.
+                    name:
+                      type: string
+                      example: "Partner B.V."
+                      description: Name of the account holder.
+                description:
+                  type: string
+                  description: Description of the payment. Required, but it can be an empty string.
+                  example: "Monthly fee"
+                merchant_reference:
+                  type: string
+                  description: Optional merchant-specific reference for tracking
+                  example: "ORDER-123456"
+            example:
+              amount:
+                value: "10.00"
+                currency: "EUR"
+              counterparty_alias:
+                type: "IBAN"
+                value: "NL03BUNQ2025112661"
+                name: "Partner B.V."
+              description: "Monthly fee"
+      responses:
+        '200':
+          description: Internal transfer created. The ID is the ID of the internal transfer, not of the payment.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        Id:
+                          $ref: '#/components/schemas/Id'
+              example:
+                Response:
+                - Id:
+                    id: 84
+        '400':
+          description: |
+            Bad request. For example, the counterparty is not a bunq monetary account of your company,
+            a field is missing or superfluous, or the provision is not active.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                Error:
+                - error_description: "The monetary account that receives the internal transfer is not of the partner."
+                  error_description_translated: "The monetary account that receives the internal transfer is not of the partner."
+        '404':
+          description: The monetary account is not found, for example because you used your own session.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    get:
+      tags:
+      - Payment Management
+      summary: List Internal Transfers to Your Account
+      description: List the internal transfers that you made from a monetary account of a provisioned user.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID of the provisioned user.
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID of the monetary account of the provisioned user.
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      responses:
+        '200':
+          description: List of internal transfers of the account
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        PartnerTransferInternal:
+                          $ref: '#/components/schemas/PartnerTransferInternal'
+                  Pagination:
+                    $ref: '#/components/schemas/Pagination'
+              example:
+                Response:
+                - PartnerTransferInternal:
+                    id: 85
+                    created: "2026-11-30 01:18:51.357934"
+                    updated: "2026-11-30 01:18:51.357934"
+                    monetary_account_id: 2706
+                    partner_user_provision_id: 452
+                    payment:
+                      id: 853
+                      created: "2026-11-30 01:18:51.333556"
+                      monetary_account_id: 2706
+                      amount:
+                        value: "-10.00"
+                        currency: "EUR"
+                      description: "Monthly fee"
+                      type: "BUNQ"
+                      sub_type: "PAYMENT"
+                      merchant_reference:
+                      counterparty_alias:
+                        iban: "NL03BUNQ2025112661"
+                        display_name: "Partner B.V."
+                      balance_after_mutation:
+                        value: "90.00"
+                        currency: "EUR"
+                Pagination:
+                  future_url: "/v1/user/{userId}/monetary-account/{accountId}/partner-transfer-internal?newer_id=85"
+                  newer_url:
+                  older_url:
+
+  /user/{userId}/monetary-account/{accountId}/partner-transfer-internal/{itemId}:
+    get:
+      tags:
+      - Payment Management
+      summary: Get Internal Transfer to Your Account
+      description: Get one internal transfer that you made from a monetary account of a provisioned user, with its payment.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID of the provisioned user.
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID of the monetary account of the provisioned user.
+      - name: itemId
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID of the internal transfer (the ID that the create call returned).
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      responses:
+        '200':
+          description: Internal transfer details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        PartnerTransferInternal:
+                          $ref: '#/components/schemas/PartnerTransferInternal'
+              example:
+                Response:
+                - PartnerTransferInternal:
+                    id: 85
+                    created: "2026-11-30 01:18:51.357934"
+                    updated: "2026-11-30 01:18:51.357934"
+                    monetary_account_id: 2706
+                    partner_user_provision_id: 452
+                    payment:
+                      id: 853
+                      created: "2026-11-30 01:18:51.333556"
+                      monetary_account_id: 2706
+                      amount:
+                        value: "-10.00"
+                        currency: "EUR"
+                      description: "Monthly fee"
+                      type: "BUNQ"
+                      sub_type: "PAYMENT"
+                      merchant_reference:
+                      counterparty_alias:
+                        iban: "NL03BUNQ2025112661"
+                        display_name: "Partner B.V."
+                      balance_after_mutation:
+                        value: "90.00"
+                        currency: "EUR"
+        '404':
+          description: Internal transfer not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 
   /user/{userId}/monetary-account:
     get:
