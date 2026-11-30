@@ -5,6 +5,7 @@
 const ACTION_REQUIRED_USER = "USER";
 const ACTION_REQUIRED_SYSTEM = "SYSTEM";
 const ACTION_REQUIRED_BLOCKED = "BLOCKED";
+const USER_STATUS_RECOVERY = "RECOVERY";
 const ALL_MONETARY_ACCOUNT_TYPE = ["MonetaryAccountBank", "MonetaryAccountExternal", "MonetaryAccountSavings", "MonetaryAccountJoint"];
 
 export interface UserStatusStep {
@@ -48,6 +49,15 @@ export function determineUserStatus(userResponse: Json, accountResponse: Json | 
     allBlocking.push({ reason: "The user is frozen.", tool: "unfreeze_user" });
   } else {
     // Not frozen.
+  }
+
+  if (asStringOrNull(user?.status) === USER_STATUS_RECOVERY) {
+    allBlocking.push({
+      reason: "Mandatory information is overdue: a fulfillment passed its deadline. The user stays in RECOVERY until the information is provided.",
+      tool: "get_user_onboarding",
+    });
+  } else {
+    // The user status does not wait for overdue information.
   }
 
   const actionRequired = asStringOrNull(onboarding?.action_required);

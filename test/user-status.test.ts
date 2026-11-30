@@ -56,6 +56,14 @@ test("onboarding that waits for bunq passes on the waiting message and names no 
   assert.match(status.all_blocking[0].reason, /Sit tight\./);
 });
 
+test("a user in RECOVERY has overdue information and is not ready", () => {
+  const status = determineUserStatus(createUser({ status: "RECOVERY" }), ACCOUNT_ONE, null);
+
+  assert.equal(status.is_ready, false);
+  assert.deepEqual(status.all_blocking.map((s) => s.tool), ["get_user_onboarding"]);
+  assert.match(status.all_blocking[0].reason, /overdue/);
+});
+
 test("onboarding blocked by another user names no tool and the user is not ready", () => {
   const user = createUser({ user_onboarding: { status: "IDENTITY_VERIFICATION_PENDING", action_required: "BLOCKED" } });
   const status = determineUserStatus(user, ACCOUNT_ONE, null);

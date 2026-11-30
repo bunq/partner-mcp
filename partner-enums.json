@@ -202,14 +202,16 @@
           "description": "The user is still in signup."
         },
         {
-          "value": "RECOVERY"
+          "value": "RECOVERY",
+          "description": "Mandatory information is overdue: a fulfillment passed its deadline. The user stays in RECOVERY until the information is provided. Read the onboarding for the open steps."
         },
         {
           "value": "DENIED",
           "description": "bunq refused or ended the relationship with the user."
         },
         {
-          "value": "ABORTED"
+          "value": "ABORTED",
+          "description": "The relationship with the user ended. bunq released the user's aliases, as for DENIED."
         },
         {
           "value": "FROZEN",
@@ -235,14 +237,16 @@
           "description": "The user is still in signup."
         },
         {
-          "value": "RECOVERY"
+          "value": "RECOVERY",
+          "description": "Mandatory information is overdue: a fulfillment passed its deadline. The user stays in RECOVERY until the information is provided. Read the onboarding for the open steps."
         },
         {
           "value": "DENIED",
           "description": "bunq refused or ended the relationship with the user."
         },
         {
-          "value": "ABORTED"
+          "value": "ABORTED",
+          "description": "The relationship with the user ended. bunq released the user's aliases, as for DENIED."
         },
         {
           "value": "FROZEN",
@@ -905,7 +909,8 @@
           "description": "A reopen of a cancelled account is requested and in progress."
         },
         {
-          "value": "PENDING_ACCEPTANCE"
+          "value": "PENDING_ACCEPTANCE",
+          "description": "The account is open but cannot be used yet. bunq treats it like a blocked account."
         },
         {
           "value": "PENDING_CLOSURE",
@@ -970,7 +975,8 @@
           "description": "A reopen of a cancelled account is requested and in progress."
         },
         {
-          "value": "PENDING_ACCEPTANCE"
+          "value": "PENDING_ACCEPTANCE",
+          "description": "The account is open but cannot be used yet. bunq treats it like a blocked account."
         },
         {
           "value": "PENDING_CLOSURE",
@@ -1035,7 +1041,8 @@
           "description": "A reopen of a cancelled account is requested and in progress."
         },
         {
-          "value": "PENDING_ACCEPTANCE"
+          "value": "PENDING_ACCEPTANCE",
+          "description": "The account is open but cannot be used yet. bunq treats it like a blocked account."
         },
         {
           "value": "PENDING_CLOSURE",
@@ -1126,7 +1133,8 @@
           "description": "A reopen of a cancelled account is requested and in progress."
         },
         {
-          "value": "PENDING_ACCEPTANCE"
+          "value": "PENDING_ACCEPTANCE",
+          "description": "The account is open but cannot be used yet. bunq treats it like a blocked account."
         },
         {
           "value": "PENDING_CLOSURE",
@@ -1191,7 +1199,8 @@
           "description": "A reopen of a cancelled account is requested and in progress."
         },
         {
-          "value": "PENDING_ACCEPTANCE"
+          "value": "PENDING_ACCEPTANCE",
+          "description": "The account is open but cannot be used yet. bunq treats it like a blocked account."
         },
         {
           "value": "PENDING_CLOSURE",
