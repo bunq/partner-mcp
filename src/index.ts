@@ -26,6 +26,9 @@ import { createStateStoreFromEnv } from "./state-store.ts";
 import { TOOLS } from "./tools.ts";
 import { handleTool } from "./handler.ts";
 import { INSTRUCTIONS, appendErrorHint } from "./knowledge.ts";
+import { ALL_RESOURCE, ResourceNotFoundError, readResource } from "./resources.ts";
+
+const ERROR_CODE_RESOURCE_NOT_FOUND = -32002;
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
@@ -104,7 +107,7 @@ async function dispatch(req: McpRequest): Promise<void> {
       case "initialize": {
         ok(id, {
           protocolVersion: "2024-11-05",
-          capabilities: { tools: {} },
+          capabilities: { tools: {}, resources: {} },
           serverInfo: {
             name: "bunq-partner-mcp",
             version: "1.0.0",
@@ -164,9 +167,22 @@ async function dispatch(req: McpRequest): Promise<void> {
         break;
       }
 
-      // ── Resources (not used) ────────────────────────────────────────────────
+      // ── Resources ───────────────────────────────────────────────────────────
       case "resources/list": {
-        ok(id, { resources: [] });
+        ok(id, { resources: ALL_RESOURCE });
+        break;
+      }
+
+      case "resources/read": {
+        try {
+          ok(id, { contents: [readResource(String(params.uri))] });
+        } catch (readErr) {
+          if (readErr instanceof ResourceNotFoundError) {
+            err(id, ERROR_CODE_RESOURCE_NOT_FOUND, readErr.message);
+          } else {
+            throw readErr;
+          }
+        }
         break;
       }
 
@@ -189,6 +205,7 @@ async function dispatch(req: McpRequest): Promise<void> {
 process.stderr.write(`[bunq-mcp] Starting bunq Partner MCP server (${ENV})\n`);
 
 const rl = createInterface({ input: process.stdin, terminal: false });
+const allPending = new Set<Promise<void>>();
 
 rl.on("line", (line) => {
   const trimmed = line.trim();
@@ -202,14 +219,17 @@ rl.on("line", (line) => {
     return;
   }
 
-  dispatch(req).catch((e) => {
+  const pending = dispatch(req).catch((e) => {
     process.stderr.write(`[bunq-mcp] Unhandled: ${e}\n`);
   });
+  allPending.add(pending);
+  pending.finally(() => allPending.delete(pending));
 });
 
-rl.on("close", () => {
-  process.stderr.write("[bunq-mcp] stdin closed, exiting\n");
-  process.exit(0);
+rl.on("close", async () => {
+  process.stderr.write("[bunq-mcp] stdin closed, finishing open requests\n");
+  await Promise.allSettled([...allPending]);
+  process.stdout.write("", () => process.exit(0));
 });
 
 process.on("SIGTERM", () => process.exit(0));

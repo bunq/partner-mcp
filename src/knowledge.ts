@@ -31,6 +31,9 @@ Devices
 Compliance
 - list_user_inquiries and get_user_inquiry show what compliance asks; answer each entry with respond_to_inquiry_entry, and attach files with upload_attachment.
 
+More detail
+- Read the resources bunq://guide/device-signature and bunq://guide/device-encryption for the device rules, and bunq://spec/partner-api for every request and response shape.
+
 Errors
 - An error from bunq has the HTTP status and the bunq error text. When a hint follows "Next step:", do that before you retry. Do not retry a 400 unchanged.
 `;
