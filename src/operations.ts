@@ -138,6 +138,8 @@ export const OPERATIONS: Record<string, Operation> = {
     scope: "user",
     body: (a) => pick(a, ["first_name", "middle_name", "last_name", "date_of_birth"]),
   },
+  get_address_main: { method: "GET", path: "/user/{user_id}/address-main/{address_id}", scope: "user" },
+  get_address_postal: { method: "GET", path: "/user/{user_id}/address-postal/{address_id}", scope: "user" },
   set_tax_resident: {
     method: "POST",
     path: "/user/{user_id}/tax-resident",
@@ -338,6 +340,7 @@ export const OPERATIONS: Record<string, Operation> = {
   },
   get_audit_transaction: { method: "GET", path: "/partner-audit-transaction/{audit_transaction_id}", scope: "partner" },
   list_notification_filters: { method: "GET", path: "/user/{user_id}/notification-filter-url", scope: "user" },
+  get_user: { method: "GET", path: "/user/{user_id}", scope: "user" },
   get_user_person: { method: "GET", path: "/user-person/{user_id}", scope: "user" },
   set_employment_status: {
     method: "POST",

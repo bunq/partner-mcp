@@ -409,6 +409,30 @@ export const TOOLS = [
     },
   },
   {
+    name: "get_address_main",
+    description: "Gets the main (residential) address of a provisioned user. address_id is the Id that set_address_main returned, or address_main.id in get_user. There is no listing.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        user_id: { type: "number", description: DESCRIPTION_USER_ID },
+        address_id: { type: "number", description: "ID of the main address." },
+      },
+      required: ["user_id", "address_id"],
+    },
+  },
+  {
+    name: "get_address_postal",
+    description: "Gets the postal address of a provisioned user. address_id is the Id that set_address_postal returned, or address_postal.id in get_user. There is no listing.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        user_id: { type: "number", description: DESCRIPTION_USER_ID },
+        address_id: { type: "number", description: "ID of the postal address." },
+      },
+      required: ["user_id", "address_id"],
+    },
+  },
+  {
     name: "set_tax_resident",
     description:
       "Submits tax residency information for a provisioned user. Required within 90 days.",
@@ -530,6 +554,15 @@ export const TOOLS = [
     },
   },
 
+  {
+    name: "get_user",
+    description: "Gets a provisioned user with all details in one call: status, onboarding (action_required), main and postal address, freeze state and limits. The response key is UserPerson. In a user session only that user and its API key are readable.",
+    inputSchema: {
+      type: "object",
+      properties: { user_id: { type: "number", description: DESCRIPTION_USER_ID } },
+      required: ["user_id"],
+    },
+  },
   {
     name: "get_user_person",
     description:
@@ -1055,8 +1088,9 @@ export const TOOLS = [
     name: "register_device",
     description:
       "Registers an end-user device (e.g. the user's phone) for a provisioned user. The device " +
-      "creates its own RSA key pair (min 2048 bits) and keeps the private key; pass only its PEM " +
-      "public key. Returns the device id, its public_uuid (sent as X-Bunq-Device-Uuid on " +
+      "creates its own key pair and keeps the private key; pass only its PEM public key. Key " +
+      "types: RSA (min 2048 bits), or elliptic curve on P-256, P-384 or P-521. An elliptic curve " +
+      "device can sign payments but cannot read device-encrypted endpoints (card, card number). Returns the device id, its public_uuid (sent as X-Bunq-Device-Uuid on " +
       "device-encrypted calls such as reading the card number) and bunq's ServerPublicKey for the " +
       "device. There is no listing endpoint, so store the id. Max 20 active devices per user.",
     inputSchema: {
@@ -1065,7 +1099,7 @@ export const TOOLS = [
         user_id: { type: "number", description: DESCRIPTION_USER_ID },
         client_public_key: {
           type: "string",
-          description: "PEM public key of the device's RSA key pair (at least 2048 bits).",
+          description: "PEM public key of the device: RSA (at least 2048 bits) or elliptic curve (P-256, P-384, P-521).",
         },
         description: {
           type: "string",
