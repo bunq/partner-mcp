@@ -25,6 +25,7 @@ import { BunqClient, type BunqEnv } from "./bunq-client.ts";
 import { createStateStoreFromEnv } from "./state-store.ts";
 import { TOOLS } from "./tools.ts";
 import { handleTool } from "./handler.ts";
+import { INSTRUCTIONS, appendErrorHint } from "./knowledge.ts";
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
@@ -108,6 +109,7 @@ async function dispatch(req: McpRequest): Promise<void> {
             name: "bunq-partner-mcp",
             version: "1.0.0",
           },
+          instructions: INSTRUCTIONS,
         });
         break;
       }
@@ -146,7 +148,7 @@ async function dispatch(req: McpRequest): Promise<void> {
             ],
           });
         } catch (toolErr) {
-          const msg = toolErr instanceof Error ? toolErr.message : String(toolErr);
+          const msg = appendErrorHint(toolErr instanceof Error ? toolErr.message : String(toolErr));
           process.stderr.write(`[bunq-mcp] Tool error: ${msg}\n`);
           ok(id, {
             content: [{ type: "text", text: `Error: ${msg}` }],

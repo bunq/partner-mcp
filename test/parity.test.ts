@@ -25,6 +25,7 @@ const SWAGGER_OPERATION_NOT_A_TOOL = new Set([
 
 /** Custom tools and the swagger operation each one calls. */
 const TOOL_CUSTOM_OPERATION: Record<string, string | null> = {
+  get_partner_guide: null,
   get_session_info: null,
   refresh_session: null,
   create_user_session: "POST /session-server",
