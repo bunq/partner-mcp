@@ -1187,7 +1187,7 @@ export const TOOLS = [
         name_on_card: { type: "string", description: "Name as it appears on the card." },
         product_type: {
           type: "string",
-          enum: ["MASTERCARD_CREDIT_CO_BRANDED", "MASTERCARD_BUSINESS_CO_BRANDED"],
+          enum: ["MASTERCARD_CREDIT_CO_BRANDED"],
           description: "Card product type.",
         },
         product_sub_type: {

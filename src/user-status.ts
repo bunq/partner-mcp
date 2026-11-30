@@ -4,6 +4,7 @@
 
 const ACTION_REQUIRED_USER = "USER";
 const ACTION_REQUIRED_SYSTEM = "SYSTEM";
+const ACTION_REQUIRED_BLOCKED = "BLOCKED";
 const ALL_MONETARY_ACCOUNT_TYPE = ["MonetaryAccountBank", "MonetaryAccountExternal", "MonetaryAccountSavings", "MonetaryAccountJoint"];
 
 export interface UserStatusStep {
@@ -58,6 +59,11 @@ export function determineUserStatus(userResponse: Json, accountResponse: Json | 
   } else if (actionRequired === ACTION_REQUIRED_SYSTEM) {
     allBlocking.push({
       reason: `bunq is checking the onboarding (status ${asStringOrNull(onboarding?.status)}). ${asStringOrNull(onboarding?.waiting_time_message) ?? ""}`.trim(),
+      tool: null,
+    });
+  } else if (actionRequired === ACTION_REQUIRED_BLOCKED) {
+    allBlocking.push({
+      reason: `Onboarding waits for the verification of another user, for example a director or a related person (status ${asStringOrNull(onboarding?.status)}). That user must finish first.`,
       tool: null,
     });
   } else {

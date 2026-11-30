@@ -8,11 +8,13 @@ import { INSTRUCTIONS } from "./knowledge.ts";
 const MIME_TYPE_MARKDOWN = "text/markdown";
 const MIME_TYPE_YAML = "application/yaml";
 const PATH_SPEC = new URL("../partner-api-swagger.yaml", import.meta.url);
+const PATH_ENUMS = new URL("../partner-enums.json", import.meta.url);
 
 export const URI_GUIDE_PARTNER = "bunq://guide/partner";
 export const URI_GUIDE_DEVICE_SIGNATURE = "bunq://guide/device-signature";
 export const URI_GUIDE_DEVICE_ENCRYPTION = "bunq://guide/device-encryption";
 export const URI_SPEC_PARTNER_API = "bunq://spec/partner-api";
+export const URI_REFERENCE_ENUMS = "bunq://reference/enums";
 
 export const GUIDE_DEVICE_SIGNATURE = `# Sign a request with the device of the user
 
@@ -93,6 +95,12 @@ export const ALL_RESOURCE: readonly ResourceDefinition[] = [
     mimeType: MIME_TYPE_MARKDOWN,
   },
   {
+    uri: URI_REFERENCE_ENUMS,
+    name: "Enum values",
+    description: "Every value of each status, type and sub-status field, per endpoint, from the bunq backend definitions.",
+    mimeType: MIME_TYPE_MARKDOWN,
+  },
+  {
     uri: URI_SPEC_PARTNER_API,
     name: "Partner API OpenAPI spec",
     description: "The OpenAPI 3 spec of the partner API: every path, request body, response and error.",
@@ -122,9 +130,39 @@ function determineResourceText(uri: string): string {
     return GUIDE_DEVICE_SIGNATURE;
   } else if (uri === URI_GUIDE_DEVICE_ENCRYPTION) {
     return GUIDE_DEVICE_ENCRYPTION;
+  } else if (uri === URI_REFERENCE_ENUMS) {
+    return renderReferenceEnums(JSON.parse(readFileSync(PATH_ENUMS, "utf8")));
   } else if (uri === URI_SPEC_PARTNER_API) {
     return readFileSync(PATH_SPEC, "utf8");
   } else {
     throw new ResourceNotFoundError(`Resource not found: ${uri}`);
   }
+}
+
+interface EnumField {
+  path: string;
+  direction: string;
+  field: string;
+  values: { value: string; description?: string }[];
+}
+
+/**
+ * @return the enum reference as markdown, grouped by path
+ */
+export function renderReferenceEnums(reference: { note: string; fields: EnumField[] }): string {
+  const allLine = ["# Enum values of the partner API", "", reference.note, ""];
+  let pathCurrent: string | null = null;
+
+  for (const field of reference.fields) {
+    if (field.path === pathCurrent) {
+      // Same path as the field before.
+    } else {
+      allLine.push(`## ${field.path}`, "");
+      pathCurrent = field.path;
+    }
+    const allValue = field.values.map((v) => (v.description ? `\`${v.value}\` (${v.description})` : `\`${v.value}\``));
+    allLine.push(`- ${field.direction} \`${field.field}\`: ${allValue.join(", ")}`);
+  }
+
+  return allLine.join("\n") + "\n";
 }

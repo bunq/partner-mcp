@@ -14,7 +14,7 @@ Sessions and IDs
 Order of the flow
 1. create_provision, then get_provision until the status is ACTIVE.
 2. create_user_session for the provisioned user.
-3. Onboarding: set_address_main, set_address_postal, update_user_person, set_tax_resident, set_nationality, set_employment_status, start_identity_verification. Read list_user_onboardings to see what is still open: action_required USER means the user or you must act, SYSTEM means bunq is busy, NONE means done.
+3. Onboarding: set_address_main, set_address_postal, update_user_person, set_tax_resident, set_nationality, set_employment_status, start_identity_verification. Read list_user_onboardings to see what is still open: action_required USER means the user or you must act, SYSTEM means bunq is busy, BLOCKED means another user (for example a director) must finish verification first, NONE means no action is open.
    When a user seems stuck, call get_user_status: it says what blocks the user and which tool to call next.
    get_user shows the user with its onboarding, addresses and freeze state in one call.
 4. create_bank_account (EUR) or create_external_account (local currency).
@@ -33,7 +33,7 @@ Compliance
 - list_user_inquiries and get_user_inquiry show what compliance asks; answer each entry with respond_to_inquiry_entry, and attach files with upload_attachment.
 
 More detail
-- Read the resources bunq://guide/device-signature and bunq://guide/device-encryption for the device rules, and bunq://spec/partner-api for every request and response shape.
+- Read the resources bunq://guide/device-signature and bunq://guide/device-encryption for the device rules, bunq://reference/enums for every status and type value, and bunq://spec/partner-api for every request and response shape.
 
 Errors
 - An error from bunq has the HTTP status and the bunq error text. When a hint follows "Next step:", do that before you retry. Do not retry a 400 unchanged.

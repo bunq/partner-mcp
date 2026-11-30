@@ -155,6 +155,7 @@ components:
           type: integer
           example: 123
         status:
+          enum: [PENDING, ACCEPTED, REJECTED, CANCELLED, EXPIRED]
           type: string
           example: "PENDING"
     UserCredential:
@@ -214,10 +215,11 @@ components:
           description: The monetary account the tab collects into.
         status:
           type: string
-          enum: [WAITING_FOR_PAYMENT, CANCELLED, EXPIRED]
+          enum: [WAITING_FOR_PAYMENT, CANCELLED, EXPIRED, PAID]
           example: "WAITING_FOR_PAYMENT"
           description: Current status of the bunq.me tab.
         type:
+          enum: [BUNQ_ME, SPLIT_RECEIPT]
           type: string
           example: "BUNQ_ME"
         bunqme_tab_share_url:
@@ -294,6 +296,7 @@ components:
               type: string
               example: "BUNQ"
             sub_type:
+              enum: [PAYMENT, WITHDRAWAL, REVERSAL, REQUEST, BILLING, SCT, SDD, NLO, REWARD, CONVERSION, DEPOSIT]
               type: string
               example: "PAYMENT"
             merchant_reference:
@@ -425,15 +428,7 @@ components:
           example: "USER_PERSON_INVOLVEMENT_IN_POLITICS"
         status:
           type: string
-          enum:
-          - PENDING
-          - SUBMITTED
-          - WAITING_FOR_REVIEW
-          - AUTO_APPROVED
-          - AUTO_REJECTED
-          - APPROVED
-          - REJECTED
-          - CANCELLED
+          enum: [PENDING, SUBMITTED, APPROVED, CANCELLED, REJECTED, WAITING_FOR_REVIEW, AUTO_APPROVED, AUTO_REJECTED, SKIPPED_BY_USER]
           description: |
             Current status of this entry:
             - `PENDING`: Not yet addressed by the user
@@ -589,13 +584,12 @@ components:
           example: 123
         status:
           type: string
-          enum: [ACTIVE, CANCELLED, CANCELLED_PENDING]
+          enum: [ACTIVE, CANCELLED]
           example: "ACTIVE"
           description: |
             OAuth client status:
             - `ACTIVE`: Client is active and operational
             - `CANCELLED`: Client has been cancelled
-            - `CANCELLED_PENDING`: Client cancellation is pending
         display_name:
           type: string
           example: "My OAuth App"
@@ -629,12 +623,11 @@ components:
           example: "550e8400-e29b-41d4-a716-446655440000"
         status:
           type: string
-          enum: [CREATED, ACTIVE, CANCELLED, FAILED, CLOSED]
+          enum: [CREATED, ACTIVE, CANCELLED, FAILED, CLOSED, TOKEN_RESET_REQUESTED]
           example: "CREATED"
         sub_status:
           type: string
-          enum: [NONE, PENDING_PROCESS_USER, PENDING_PROCESS_RELATION_USER, PENDING_PROCESS_OAUTH_REQUEST, 
-              PENDING_PROCESS_USER_ONBOARDING, PENDING_PROCESS_CLOSURE]
+          enum: [NONE, PENDING_PROCESS_USER, PENDING_PROCESS_RELATION_USER, PENDING_PROCESS_OAUTH_REQUEST, PENDING_PROCESS_USER_ONBOARDING, PENDING_PROCESS_CLOSURE, PENDING_PROCESS_TOKEN_RESET]
           example: "PENDING_PROCESS_USER"
         action_required:
           type: string
@@ -658,14 +651,16 @@ components:
           type: string
           example: "PERSON"
         user_status_desired:
+          enum: [ACTIVE, BLOCKED, SIGNUP, RECOVERY, DENIED, ABORTED, FROZEN]
           type: string
           example: "ACTIVE"
         user_verification_status_desired:
+          enum: [NONE, VERIFIED]
           type: string
           example: "VERIFIED"
         action_required:
           type: string
-          enum: [NONE, USER, SYSTEM]
+          enum: [NONE, USER, SYSTEM, BLOCKED]
           example: "SYSTEM"
         status:
           type: string
@@ -707,12 +702,14 @@ components:
           example: "602e6eff-2505-44de-ab04-712e74bbf2af"
         type:
           type: string
-          enum: [MASTERCARD]
+          enum: [MAESTRO, MASTERCARD, MAESTRO_MOBILE_NFC, MASTERCARD_MOBILE_NFC, MAESTRO_VIRTUAL, MASTERCARD_VIRTUAL]
           example: "MASTERCARD"
         sub_type:
+          enum: [NONE, WILDCARD]
           type: string
           example: "NONE"
         product_type:
+          enum: [MAESTRO_DEBIT, MASTERCARD_DEBIT, MASTERCARD_TRAVEL, MASTERCARD_BUSINESS, MASTERCARD_GREEN, MASTERCARD_TRANSLINK, MASTERCARD_CREDIT_PREPAID, MASTERCARD_METAL, MASTERCARD_CREDIT_CO_BRANDED, MASTERCARD_DEBIT_CO_BRANDED]
           type: string
           example: "MASTERCARD_CREDIT_CO_BRANDED"
         product_sub_type:
@@ -726,9 +723,10 @@ components:
           example: "Groceries card"
         status:
           type: string
-          enum: [ACTIVE, DEACTIVATED, LOST, STOLEN, CANCELLED, EXPIRED, PIN_TRIES_EXCEEDED]
+          enum: [ACTIVE, DEACTIVATED, LOST, STOLEN, CANCELLED, BLOCKED_PIN_TRIES_EXCEEDED, EXPIRED, FROZEN, BLOCKED_CREDIT_LINE_REPAYMENT_OVERDUE]
           example: "ACTIVE"
         sub_status:
+          enum: [NONE, REPLACED, PIN_NOT_SET_AFTER_ACTIVATION, PIN_SET_BEFORE_PRODUCTION, MASTERCARD_FRAUD_PREVENTION]
           type: string
           example: "NONE"
         order_status:
@@ -929,6 +927,7 @@ components:
           description: The description of the device, as set at registration.
           example: "Personal phone"
         status:
+          enum: [ACTIVE, BLOCKED, NEEDS_CONFIRMATION, OBSOLETE]
           type: string
           description: |
             The status of the device:
@@ -971,7 +970,7 @@ components:
           example: "Groceries"
         status:
           type: string
-          enum: [PENDING, ACCEPTED, REJECTED, EXPIRED]
+          enum: [CREATED, ACCEPTED_PENDING_RESPONSE, ACCEPTED, REJECTED_PENDING_RESPONSE, REJECTED, EXPIRED_PENDING_RESPONSE, EXPIRED, FAILED]
           example: "PENDING"
         decision_description:
           type: string
@@ -1035,7 +1034,7 @@ components:
           example: "ACTIVE"
         sub_status:
           type: string
-          enum: [NONE, REDEMPTION_VOLUNTARY, REDEMPTION_INVOLUNTARY, ONLY_ACCEPTING_INCOMING]
+          enum: [NONE, ONLY_ACCEPTING_INCOMING, COMPLETELY, REDEMPTION_INVOLUNTARY, REDEMPTION_VOLUNTARY, PERMANENT]
           example: "NONE"
     MonetaryAccountExternal:
       type: object
@@ -1087,6 +1086,7 @@ components:
           type: string
           example: "External Currency Account"
         service:
+          enum: [CURRENCY_CLOUD, AIIA]
           type: string
           example: "CURRENCY_CLOUD"
         daily_limit:
@@ -1109,11 +1109,11 @@ components:
               example: "PLN"
         status:
           type: string
-          enum: [ACTIVE, BLOCKED, CANCELLED, PENDING_REOPEN]
+          enum: [ACTIVE, BLOCKED, CANCELLED, PENDING_REOPEN, PENDING_ACCEPTANCE, PENDING_CLOSURE, FROZEN]
           example: "ACTIVE"
         sub_status:
           type: string
-          enum: [NONE, REDEMPTION_VOLUNTARY]
+          enum: [NONE, ONLY_ACCEPTING_INCOMING, COMPLETELY, REDEMPTION_INVOLUNTARY, REDEMPTION_VOLUNTARY, PERMANENT]
           example: "NONE"
         alias:
           type: array
@@ -3091,7 +3091,7 @@ paths:
                           type: object
                           properties:
                             id: {type: integer, example: 1}
-                            type: {type: string, example: EMPLOYED}
+                            type: {type: string, enum: [EMPLOYED, UNEMPLOYED, STUDENT, SELF_EMPLOYED, RETIRED], example: EMPLOYED}
                             user_id: {type: integer, example: 42}
         '400':
           description: Bad request
@@ -3284,7 +3284,7 @@ paths:
                             applicant_identifier_external: {type: [string, 'null']}
                             session_identifier_external: {type: string, description: Session identifier at Incode.}
                             country: {type: string, example: PL}
-                            status: {type: string, example: CREATED, description: "CREATED, SUBMITTED, CANCELLED, or a final result status."}
+                            status: {type: string, enum: [CREATED, SUBMITTED, PROCESSED, CANCELLED, FAILED, EXPIRED], example: CREATED, description: "PROCESSED, FAILED and EXPIRED are final."}
                             token: {type: string, description: Incode session token for the SDK.}
                             url_api: {type: string, example: "https://demo-api.incodesmile.com/0/"}
                             should_record_session: {type: boolean, example: true}
@@ -3350,7 +3350,7 @@ paths:
                             applicant_identifier_external: {type: [string, 'null']}
                             session_identifier_external: {type: string, description: Session identifier at Incode.}
                             country: {type: string, example: PL}
-                            status: {type: string, example: CREATED, description: "CREATED, SUBMITTED, CANCELLED, or a final result status."}
+                            status: {type: string, enum: [CREATED, SUBMITTED, PROCESSED, CANCELLED, FAILED, EXPIRED], example: CREATED, description: "PROCESSED, FAILED and EXPIRED are final."}
                             token: {type: string, description: Incode session token for the SDK.}
                             url_api: {type: string, example: "https://demo-api.incodesmile.com/0/"}
                             should_record_session: {type: boolean, example: true}
@@ -3547,7 +3547,7 @@ paths:
                             id: {type: integer, example: 3354}
                             created: {type: string, format: date-time}
                             updated: {type: string, format: date-time}
-                            status: {type: string, example: "ACTIVE"}
+                            status: {type: string, enum: [ACTIVE, BLOCKED, SIGNUP, RECOVERY, DENIED, ABORTED, FROZEN], example: "ACTIVE"}
                             sub_status: {type: string, example: "NONE"}
                             public_uuid: {type: string}
                             display_name: {type: string, example: "New bunqer"}
@@ -3660,7 +3660,7 @@ paths:
                           description: The provisioned user. Only the fields partners use most are listed.
                           properties:
                             id: {type: integer, example: 1}
-                            status: {type: string, example: ACTIVE}
+                            status: {type: string, enum: [ACTIVE, BLOCKED, SIGNUP, RECOVERY, DENIED, ABORTED, FROZEN], example: ACTIVE}
                             sub_status: {type: string, example: NONE}
                             public_uuid: {type: string}
                             first_name: {type: string, example: Victor}
@@ -4089,15 +4089,14 @@ paths:
                   description: "Card network type - currently only MASTERCARD is supported"
                 product_type:
                   type: string
-                  enum: [MASTERCARD_CREDIT_CO_BRANDED, MASTERCARD_BUSINESS_CO_BRANDED]
+                  enum: [MASTERCARD_CREDIT_CO_BRANDED]
                   description: The product type of the card to order.
                   example: "MASTERCARD_CREDIT_CO_BRANDED"
                 product_sub_type:
                   type: string
-                  enum: ["PARTNER_UNIQUE_ENUM"]
-                  description: Indicates the sub_type of the product. Responsible for the card design (physical or in 
-                    the Wallet)
-                  example: "PARTNER_UNIQUE_ENUM"
+                  description: |
+                    The card design (physical and in the wallet) of your card program. bunq gives you this value
+                    when it sets up your card program.
                 country:
                   type: string
                   description: Country domestic to the card (ISO-3166). Defaults to country of residence of user.
@@ -4196,10 +4195,9 @@ paths:
                   example: "MASTERCARD"
                 product_sub_type:
                   type: string
-                  enum: ["PARTNER_UNIQUE_ENUM"]
-                  description: Indicates the sub_type of the product. Responsible the card design (physical or in the 
-                    Wallet)
-                  example: "PARTNER_UNIQUE_ENUM"
+                  description: |
+                    The card design (physical and in the wallet) of your card program. bunq gives you this value
+                    when it sets up your card program.
                 pin_code_assignment:
                   type: array
                   description: Array of PIN assignments for the card
@@ -4871,7 +4869,7 @@ paths:
                                 - `FIS`: Card payment
                             sub_type:
                               type: string
-                              enum: [PAYMENT, WITHDRAWAL, REVERSAL, REQUEST, BILLING, SCT, SDD, NLO]
+                              enum: [PAYMENT, WITHDRAWAL, REVERSAL, REQUEST, BILLING, SCT, SDD, NLO, REWARD, CONVERSION, DEPOSIT]
                               example: "SCT"
                               description: SEPA Credit Transfer
                             status:

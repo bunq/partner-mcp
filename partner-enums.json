@@ -1,0 +1,1515 @@
+{
+  "note": "Generated from the bunq backend definitions. Response values are every value bunq can return; request values are the values the backend knows, and the swagger lists the subset a partner may send.",
+  "fields": [
+    {
+      "path": "/device-server",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "BLOCKED"
+        },
+        {
+          "value": "NEEDS_CONFIRMATION"
+        },
+        {
+          "value": "OBSOLETE"
+        }
+      ]
+    },
+    {
+      "path": "/partner-audit-transaction",
+      "direction": "request",
+      "field": "type",
+      "values": [
+        {
+          "value": "DEPOSIT"
+        },
+        {
+          "value": "WITHDRAWAL"
+        }
+      ]
+    },
+    {
+      "path": "/partner-audit-transaction/{id}",
+      "direction": "response",
+      "field": "type",
+      "values": [
+        {
+          "value": "DEPOSIT"
+        },
+        {
+          "value": "WITHDRAWAL"
+        }
+      ]
+    },
+    {
+      "path": "/partner-user-provision",
+      "direction": "response",
+      "field": "action_required",
+      "values": [
+        {
+          "value": "NONE"
+        },
+        {
+          "value": "USER"
+        },
+        {
+          "value": "SYSTEM"
+        }
+      ]
+    },
+    {
+      "path": "/partner-user-provision",
+      "direction": "response",
+      "field": "oauth_request.status",
+      "values": [
+        {
+          "value": "PENDING"
+        },
+        {
+          "value": "ACCEPTED"
+        },
+        {
+          "value": "REJECTED"
+        },
+        {
+          "value": "CANCELLED"
+        },
+        {
+          "value": "EXPIRED"
+        }
+      ]
+    },
+    {
+      "path": "/partner-user-provision",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "CREATED"
+        },
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "CANCELLED"
+        },
+        {
+          "value": "FAILED"
+        },
+        {
+          "value": "CLOSED"
+        },
+        {
+          "value": "TOKEN_RESET_REQUESTED"
+        }
+      ]
+    },
+    {
+      "path": "/partner-user-provision",
+      "direction": "response",
+      "field": "sub_status",
+      "values": [
+        {
+          "value": "NONE"
+        },
+        {
+          "value": "PENDING_PROCESS_USER"
+        },
+        {
+          "value": "PENDING_PROCESS_RELATION_USER"
+        },
+        {
+          "value": "PENDING_PROCESS_OAUTH_REQUEST"
+        },
+        {
+          "value": "PENDING_PROCESS_USER_ONBOARDING"
+        },
+        {
+          "value": "PENDING_PROCESS_CLOSURE"
+        },
+        {
+          "value": "PENDING_PROCESS_TOKEN_RESET"
+        }
+      ]
+    },
+    {
+      "path": "/partner-user-provision/{id}",
+      "direction": "request",
+      "field": "status",
+      "values": [
+        {
+          "value": "CREATED"
+        },
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "CANCELLED"
+        },
+        {
+          "value": "FAILED"
+        },
+        {
+          "value": "CLOSED"
+        },
+        {
+          "value": "TOKEN_RESET_REQUESTED"
+        }
+      ]
+    },
+    {
+      "path": "/user-person/{id}",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "BLOCKED"
+        },
+        {
+          "value": "SIGNUP"
+        },
+        {
+          "value": "RECOVERY"
+        },
+        {
+          "value": "DENIED"
+        },
+        {
+          "value": "ABORTED"
+        },
+        {
+          "value": "FROZEN"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "BLOCKED"
+        },
+        {
+          "value": "SIGNUP"
+        },
+        {
+          "value": "RECOVERY"
+        },
+        {
+          "value": "DENIED"
+        },
+        {
+          "value": "ABORTED"
+        },
+        {
+          "value": "FROZEN"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card-credit",
+      "direction": "request",
+      "field": "order_status",
+      "values": [
+        {
+          "value": "NEW_CARD_REQUEST_RECEIVED"
+        },
+        {
+          "value": "CARD_REQUEST_PENDING"
+        },
+        {
+          "value": "SENT_FOR_PRODUCTION"
+        },
+        {
+          "value": "ACCEPTED_FOR_PRODUCTION"
+        },
+        {
+          "value": "DELIVERED_TO_CUSTOMER"
+        },
+        {
+          "value": "CARD_UPDATE_REQUESTED"
+        },
+        {
+          "value": "CARD_UPDATE_PENDING"
+        },
+        {
+          "value": "CARD_UPDATE_SENT"
+        },
+        {
+          "value": "CARD_UPDATE_ACCEPTED"
+        },
+        {
+          "value": "VIRTUAL_DELIVERY"
+        },
+        {
+          "value": "NEW_CARD_REQUEST_PENDING_USER_APPROVAL"
+        },
+        {
+          "value": "SENT_FOR_DELIVERY"
+        },
+        {
+          "value": "NEW_CARD_REQUEST_CANCELLED"
+        },
+        {
+          "value": "PENDING_CARD_DESIGN_CONFIRMATION"
+        },
+        {
+          "value": "CARD_DESIGN_REJECTED"
+        },
+        {
+          "value": "SHIPMENT_COMPLETED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card-credit",
+      "direction": "request",
+      "field": "product_type",
+      "values": [
+        {
+          "value": "MAESTRO_DEBIT"
+        },
+        {
+          "value": "MASTERCARD_DEBIT"
+        },
+        {
+          "value": "MASTERCARD_TRAVEL"
+        },
+        {
+          "value": "MASTERCARD_BUSINESS"
+        },
+        {
+          "value": "MASTERCARD_GREEN"
+        },
+        {
+          "value": "MASTERCARD_TRANSLINK"
+        },
+        {
+          "value": "MASTERCARD_CREDIT_PREPAID"
+        },
+        {
+          "value": "MASTERCARD_METAL"
+        },
+        {
+          "value": "MASTERCARD_CREDIT_CO_BRANDED"
+        },
+        {
+          "value": "MASTERCARD_DEBIT_CO_BRANDED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card-credit",
+      "direction": "request",
+      "field": "type",
+      "values": [
+        {
+          "value": "MAESTRO"
+        },
+        {
+          "value": "MASTERCARD"
+        },
+        {
+          "value": "MAESTRO_MOBILE_NFC"
+        },
+        {
+          "value": "MASTERCARD_MOBILE_NFC"
+        },
+        {
+          "value": "MAESTRO_VIRTUAL"
+        },
+        {
+          "value": "MASTERCARD_VIRTUAL"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card-debit",
+      "direction": "request",
+      "field": "order_status",
+      "values": [
+        {
+          "value": "NEW_CARD_REQUEST_RECEIVED"
+        },
+        {
+          "value": "CARD_REQUEST_PENDING"
+        },
+        {
+          "value": "SENT_FOR_PRODUCTION"
+        },
+        {
+          "value": "ACCEPTED_FOR_PRODUCTION"
+        },
+        {
+          "value": "DELIVERED_TO_CUSTOMER"
+        },
+        {
+          "value": "CARD_UPDATE_REQUESTED"
+        },
+        {
+          "value": "CARD_UPDATE_PENDING"
+        },
+        {
+          "value": "CARD_UPDATE_SENT"
+        },
+        {
+          "value": "CARD_UPDATE_ACCEPTED"
+        },
+        {
+          "value": "VIRTUAL_DELIVERY"
+        },
+        {
+          "value": "NEW_CARD_REQUEST_PENDING_USER_APPROVAL"
+        },
+        {
+          "value": "SENT_FOR_DELIVERY"
+        },
+        {
+          "value": "NEW_CARD_REQUEST_CANCELLED"
+        },
+        {
+          "value": "PENDING_CARD_DESIGN_CONFIRMATION"
+        },
+        {
+          "value": "CARD_DESIGN_REJECTED"
+        },
+        {
+          "value": "SHIPMENT_COMPLETED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card-debit",
+      "direction": "request",
+      "field": "product_type",
+      "values": [
+        {
+          "value": "MAESTRO_DEBIT"
+        },
+        {
+          "value": "MASTERCARD_DEBIT"
+        },
+        {
+          "value": "MASTERCARD_TRAVEL"
+        },
+        {
+          "value": "MASTERCARD_BUSINESS"
+        },
+        {
+          "value": "MASTERCARD_GREEN"
+        },
+        {
+          "value": "MASTERCARD_TRANSLINK"
+        },
+        {
+          "value": "MASTERCARD_CREDIT_PREPAID"
+        },
+        {
+          "value": "MASTERCARD_METAL"
+        },
+        {
+          "value": "MASTERCARD_CREDIT_CO_BRANDED"
+        },
+        {
+          "value": "MASTERCARD_DEBIT_CO_BRANDED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card-debit",
+      "direction": "request",
+      "field": "type",
+      "values": [
+        {
+          "value": "MAESTRO"
+        },
+        {
+          "value": "MASTERCARD"
+        },
+        {
+          "value": "MAESTRO_MOBILE_NFC"
+        },
+        {
+          "value": "MASTERCARD_MOBILE_NFC"
+        },
+        {
+          "value": "MAESTRO_VIRTUAL"
+        },
+        {
+          "value": "MASTERCARD_VIRTUAL"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card/{id}",
+      "direction": "response",
+      "field": "order_status",
+      "values": [
+        {
+          "value": "NEW_CARD_REQUEST_RECEIVED"
+        },
+        {
+          "value": "CARD_REQUEST_PENDING"
+        },
+        {
+          "value": "SENT_FOR_PRODUCTION"
+        },
+        {
+          "value": "ACCEPTED_FOR_PRODUCTION"
+        },
+        {
+          "value": "DELIVERED_TO_CUSTOMER"
+        },
+        {
+          "value": "CARD_UPDATE_REQUESTED"
+        },
+        {
+          "value": "CARD_UPDATE_PENDING"
+        },
+        {
+          "value": "CARD_UPDATE_SENT"
+        },
+        {
+          "value": "CARD_UPDATE_ACCEPTED"
+        },
+        {
+          "value": "VIRTUAL_DELIVERY"
+        },
+        {
+          "value": "NEW_CARD_REQUEST_PENDING_USER_APPROVAL"
+        },
+        {
+          "value": "SENT_FOR_DELIVERY"
+        },
+        {
+          "value": "NEW_CARD_REQUEST_CANCELLED"
+        },
+        {
+          "value": "PENDING_CARD_DESIGN_CONFIRMATION"
+        },
+        {
+          "value": "CARD_DESIGN_REJECTED"
+        },
+        {
+          "value": "SHIPMENT_COMPLETED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card/{id}",
+      "direction": "response",
+      "field": "product_type",
+      "values": [
+        {
+          "value": "MAESTRO_DEBIT"
+        },
+        {
+          "value": "MASTERCARD_DEBIT"
+        },
+        {
+          "value": "MASTERCARD_TRAVEL"
+        },
+        {
+          "value": "MASTERCARD_BUSINESS"
+        },
+        {
+          "value": "MASTERCARD_GREEN"
+        },
+        {
+          "value": "MASTERCARD_TRANSLINK"
+        },
+        {
+          "value": "MASTERCARD_CREDIT_PREPAID"
+        },
+        {
+          "value": "MASTERCARD_METAL"
+        },
+        {
+          "value": "MASTERCARD_CREDIT_CO_BRANDED"
+        },
+        {
+          "value": "MASTERCARD_DEBIT_CO_BRANDED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card/{id}",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "DEACTIVATED"
+        },
+        {
+          "value": "LOST"
+        },
+        {
+          "value": "STOLEN"
+        },
+        {
+          "value": "CANCELLED"
+        },
+        {
+          "value": "BLOCKED_PIN_TRIES_EXCEEDED"
+        },
+        {
+          "value": "EXPIRED"
+        },
+        {
+          "value": "FROZEN"
+        },
+        {
+          "value": "BLOCKED_CREDIT_LINE_REPAYMENT_OVERDUE"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card/{id}",
+      "direction": "response",
+      "field": "sub_status",
+      "values": [
+        {
+          "value": "NONE"
+        },
+        {
+          "value": "REPLACED"
+        },
+        {
+          "value": "PIN_NOT_SET_AFTER_ACTIVATION"
+        },
+        {
+          "value": "PIN_SET_BEFORE_PRODUCTION"
+        },
+        {
+          "value": "MASTERCARD_FRAUD_PREVENTION"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card/{id}",
+      "direction": "response",
+      "field": "sub_type",
+      "values": [
+        {
+          "value": "NONE"
+        },
+        {
+          "value": "WILDCARD"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card/{id}",
+      "direction": "response",
+      "field": "type",
+      "values": [
+        {
+          "value": "MAESTRO"
+        },
+        {
+          "value": "MASTERCARD"
+        },
+        {
+          "value": "MAESTRO_MOBILE_NFC"
+        },
+        {
+          "value": "MASTERCARD_MOBILE_NFC"
+        },
+        {
+          "value": "MAESTRO_VIRTUAL"
+        },
+        {
+          "value": "MASTERCARD_VIRTUAL"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/challenge-request",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "CREATED"
+        },
+        {
+          "value": "ACCEPTED_PENDING_RESPONSE"
+        },
+        {
+          "value": "ACCEPTED"
+        },
+        {
+          "value": "REJECTED_PENDING_RESPONSE"
+        },
+        {
+          "value": "REJECTED"
+        },
+        {
+          "value": "EXPIRED_PENDING_RESPONSE"
+        },
+        {
+          "value": "EXPIRED"
+        },
+        {
+          "value": "FAILED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/challenge-request/{id}",
+      "direction": "request",
+      "field": "status",
+      "values": [
+        {
+          "value": "CREATED"
+        },
+        {
+          "value": "ACCEPTED_PENDING_RESPONSE"
+        },
+        {
+          "value": "ACCEPTED"
+        },
+        {
+          "value": "REJECTED_PENDING_RESPONSE"
+        },
+        {
+          "value": "REJECTED"
+        },
+        {
+          "value": "EXPIRED_PENDING_RESPONSE"
+        },
+        {
+          "value": "EXPIRED"
+        },
+        {
+          "value": "FAILED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/device-anonymous/{id}",
+      "direction": "request",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "BLOCKED"
+        },
+        {
+          "value": "NEEDS_CONFIRMATION"
+        },
+        {
+          "value": "OBSOLETE"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/device-anonymous/{id}",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "BLOCKED"
+        },
+        {
+          "value": "NEEDS_CONFIRMATION"
+        },
+        {
+          "value": "OBSOLETE"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/identity-verification-session",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "CREATED"
+        },
+        {
+          "value": "SUBMITTED"
+        },
+        {
+          "value": "PROCESSED"
+        },
+        {
+          "value": "CANCELLED"
+        },
+        {
+          "value": "FAILED"
+        },
+        {
+          "value": "EXPIRED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/identity-verification-session/{id}",
+      "direction": "request",
+      "field": "status",
+      "values": [
+        {
+          "value": "CREATED"
+        },
+        {
+          "value": "SUBMITTED"
+        },
+        {
+          "value": "PROCESSED"
+        },
+        {
+          "value": "CANCELLED"
+        },
+        {
+          "value": "FAILED"
+        },
+        {
+          "value": "EXPIRED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account",
+      "direction": "response",
+      "field": "service",
+      "values": [
+        {
+          "value": "CURRENCY_CLOUD"
+        },
+        {
+          "value": "AIIA"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "BLOCKED"
+        },
+        {
+          "value": "CANCELLED"
+        },
+        {
+          "value": "PENDING_REOPEN"
+        },
+        {
+          "value": "PENDING_ACCEPTANCE"
+        },
+        {
+          "value": "PENDING_CLOSURE"
+        },
+        {
+          "value": "FROZEN"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account",
+      "direction": "response",
+      "field": "sub_status",
+      "values": [
+        {
+          "value": "NONE"
+        },
+        {
+          "value": "ONLY_ACCEPTING_INCOMING"
+        },
+        {
+          "value": "COMPLETELY"
+        },
+        {
+          "value": "REDEMPTION_INVOLUNTARY"
+        },
+        {
+          "value": "REDEMPTION_VOLUNTARY"
+        },
+        {
+          "value": "PERMANENT"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account-bank",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "BLOCKED"
+        },
+        {
+          "value": "CANCELLED"
+        },
+        {
+          "value": "PENDING_REOPEN"
+        },
+        {
+          "value": "PENDING_ACCEPTANCE"
+        },
+        {
+          "value": "PENDING_CLOSURE"
+        },
+        {
+          "value": "FROZEN"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account-bank",
+      "direction": "response",
+      "field": "sub_status",
+      "values": [
+        {
+          "value": "NONE"
+        },
+        {
+          "value": "ONLY_ACCEPTING_INCOMING"
+        },
+        {
+          "value": "COMPLETELY"
+        },
+        {
+          "value": "REDEMPTION_INVOLUNTARY"
+        },
+        {
+          "value": "REDEMPTION_VOLUNTARY"
+        },
+        {
+          "value": "PERMANENT"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account-bank/{id}",
+      "direction": "request",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "BLOCKED"
+        },
+        {
+          "value": "CANCELLED"
+        },
+        {
+          "value": "PENDING_REOPEN"
+        },
+        {
+          "value": "PENDING_ACCEPTANCE"
+        },
+        {
+          "value": "PENDING_CLOSURE"
+        },
+        {
+          "value": "FROZEN"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account-bank/{id}",
+      "direction": "request",
+      "field": "sub_status",
+      "values": [
+        {
+          "value": "NONE"
+        },
+        {
+          "value": "ONLY_ACCEPTING_INCOMING"
+        },
+        {
+          "value": "COMPLETELY"
+        },
+        {
+          "value": "REDEMPTION_INVOLUNTARY"
+        },
+        {
+          "value": "REDEMPTION_VOLUNTARY"
+        },
+        {
+          "value": "PERMANENT"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account-external",
+      "direction": "request",
+      "field": "service",
+      "values": [
+        {
+          "value": "CURRENCY_CLOUD"
+        },
+        {
+          "value": "AIIA"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account-external",
+      "direction": "response",
+      "field": "service",
+      "values": [
+        {
+          "value": "CURRENCY_CLOUD"
+        },
+        {
+          "value": "AIIA"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account-external",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "BLOCKED"
+        },
+        {
+          "value": "CANCELLED"
+        },
+        {
+          "value": "PENDING_REOPEN"
+        },
+        {
+          "value": "PENDING_ACCEPTANCE"
+        },
+        {
+          "value": "PENDING_CLOSURE"
+        },
+        {
+          "value": "FROZEN"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account-external",
+      "direction": "response",
+      "field": "sub_status",
+      "values": [
+        {
+          "value": "NONE"
+        },
+        {
+          "value": "ONLY_ACCEPTING_INCOMING"
+        },
+        {
+          "value": "COMPLETELY"
+        },
+        {
+          "value": "REDEMPTION_INVOLUNTARY"
+        },
+        {
+          "value": "REDEMPTION_VOLUNTARY"
+        },
+        {
+          "value": "PERMANENT"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account-external/{id}",
+      "direction": "request",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "BLOCKED"
+        },
+        {
+          "value": "CANCELLED"
+        },
+        {
+          "value": "PENDING_REOPEN"
+        },
+        {
+          "value": "PENDING_ACCEPTANCE"
+        },
+        {
+          "value": "PENDING_CLOSURE"
+        },
+        {
+          "value": "FROZEN"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account-external/{id}",
+      "direction": "request",
+      "field": "sub_status",
+      "values": [
+        {
+          "value": "NONE"
+        },
+        {
+          "value": "ONLY_ACCEPTING_INCOMING"
+        },
+        {
+          "value": "COMPLETELY"
+        },
+        {
+          "value": "REDEMPTION_INVOLUNTARY"
+        },
+        {
+          "value": "REDEMPTION_VOLUNTARY"
+        },
+        {
+          "value": "PERMANENT"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account/{id}/bunqme-tab",
+      "direction": "request",
+      "field": "payment_method",
+      "values": [
+        {
+          "value": "APPLE_PAY",
+          "description": "Add money securely via Apple Pay"
+        },
+        {
+          "value": "BANCONTACT",
+          "description": "Add money in real time via Bancontact"
+        },
+        {
+          "value": "BANK_TRANSFER",
+          "description": "Classic regular bank transfer, can take up to 2 business days"
+        },
+        {
+          "value": "BARZAHLEN",
+          "description": "Deposit cash with a barcode at the nearest payment point"
+        },
+        {
+          "value": "BUNQ_TRANSFER",
+          "description": "Instant transfer from another Bank Account"
+        },
+        {
+          "value": "CARD",
+          "description": "Use your Credit or Debit card - arrives instantly"
+        },
+        {
+          "value": "CURRENCY_CONVERSION",
+          "description": "Exchange currencies between your accounts"
+        },
+        {
+          "value": "GOOGLE_PAY",
+          "description": "Add money securely via Google Pay"
+        },
+        {
+          "value": "IDEAL",
+          "description": "Add money in real time via iDEAL"
+        },
+        {
+          "value": "KLARNA_PAY_NOW",
+          "description": "Add money in real time with Klarna Pay Now"
+        },
+        {
+          "value": "PAYSAFECASH",
+          "description": "Deposit cash with a barcode at the nearest payment point"
+        },
+        {
+          "value": "SOFORT",
+          "description": "Add money in real time with SOFORT"
+        },
+        {
+          "value": "OPEN_BANKING",
+          "description": "Easily top up your account via another bank account"
+        },
+        {
+          "value": "BIZUM",
+          "description": "Add money in real time via Bizum"
+        },
+        {
+          "value": "WERO",
+          "description": "Add money in real time via Wero"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account/{id}/bunqme-tab",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "WAITING_FOR_PAYMENT"
+        },
+        {
+          "value": "CANCELLED"
+        },
+        {
+          "value": "EXPIRED"
+        },
+        {
+          "value": "PAID"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account/{id}/bunqme-tab",
+      "direction": "response",
+      "field": "type",
+      "values": [
+        {
+          "value": "BUNQ_ME"
+        },
+        {
+          "value": "SPLIT_RECEIPT"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account/{id}/bunqme-tab/{id}",
+      "direction": "request",
+      "field": "status",
+      "values": [
+        {
+          "value": "WAITING_FOR_PAYMENT"
+        },
+        {
+          "value": "CANCELLED"
+        },
+        {
+          "value": "EXPIRED"
+        },
+        {
+          "value": "PAID"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account/{id}/partner-transfer-internal",
+      "direction": "response",
+      "field": "payment.sub_type",
+      "values": [
+        {
+          "value": "PAYMENT"
+        },
+        {
+          "value": "WITHDRAWAL"
+        },
+        {
+          "value": "REVERSAL"
+        },
+        {
+          "value": "REQUEST"
+        },
+        {
+          "value": "BILLING"
+        },
+        {
+          "value": "SCT"
+        },
+        {
+          "value": "SDD"
+        },
+        {
+          "value": "NLO"
+        },
+        {
+          "value": "REWARD"
+        },
+        {
+          "value": "CONVERSION"
+        },
+        {
+          "value": "DEPOSIT"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account/{id}/payment",
+      "direction": "response",
+      "field": "sub_type",
+      "values": [
+        {
+          "value": "PAYMENT"
+        },
+        {
+          "value": "WITHDRAWAL"
+        },
+        {
+          "value": "REVERSAL"
+        },
+        {
+          "value": "REQUEST"
+        },
+        {
+          "value": "BILLING"
+        },
+        {
+          "value": "SCT"
+        },
+        {
+          "value": "SDD"
+        },
+        {
+          "value": "NLO"
+        },
+        {
+          "value": "REWARD"
+        },
+        {
+          "value": "CONVERSION"
+        },
+        {
+          "value": "DEPOSIT"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/oauth-client",
+      "direction": "request",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "CANCELLED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/oauth-client",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "CANCELLED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/user-employment-status",
+      "direction": "request",
+      "field": "type",
+      "values": [
+        {
+          "value": "EMPLOYED"
+        },
+        {
+          "value": "UNEMPLOYED"
+        },
+        {
+          "value": "STUDENT"
+        },
+        {
+          "value": "SELF_EMPLOYED"
+        },
+        {
+          "value": "RETIRED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/user-employment-status",
+      "direction": "response",
+      "field": "type",
+      "values": [
+        {
+          "value": "EMPLOYED"
+        },
+        {
+          "value": "UNEMPLOYED"
+        },
+        {
+          "value": "STUDENT"
+        },
+        {
+          "value": "SELF_EMPLOYED"
+        },
+        {
+          "value": "RETIRED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/user-information-inquiry",
+      "direction": "response",
+      "field": "all_entry.status",
+      "values": [
+        {
+          "value": "PENDING"
+        },
+        {
+          "value": "SUBMITTED"
+        },
+        {
+          "value": "APPROVED"
+        },
+        {
+          "value": "CANCELLED"
+        },
+        {
+          "value": "REJECTED"
+        },
+        {
+          "value": "WAITING_FOR_REVIEW"
+        },
+        {
+          "value": "AUTO_APPROVED"
+        },
+        {
+          "value": "AUTO_REJECTED"
+        },
+        {
+          "value": "SKIPPED_BY_USER"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/user-information-inquiry",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "EXPECTING_REPLY_FROM_USER"
+        },
+        {
+          "value": "EXPECTING_REPLY_FROM_BUNQ"
+        },
+        {
+          "value": "FINALIZED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/user-onboarding",
+      "direction": "request",
+      "field": "user_status_desired",
+      "values": [
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "BLOCKED"
+        },
+        {
+          "value": "SIGNUP"
+        },
+        {
+          "value": "RECOVERY"
+        },
+        {
+          "value": "DENIED"
+        },
+        {
+          "value": "ABORTED"
+        },
+        {
+          "value": "FROZEN"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/user-onboarding",
+      "direction": "request",
+      "field": "user_verification_status_desired",
+      "values": [
+        {
+          "value": "NONE"
+        },
+        {
+          "value": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/user-onboarding",
+      "direction": "response",
+      "field": "action_required",
+      "values": [
+        {
+          "value": "NONE"
+        },
+        {
+          "value": "USER"
+        },
+        {
+          "value": "SYSTEM"
+        },
+        {
+          "value": "BLOCKED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/user-onboarding",
+      "direction": "response",
+      "field": "user_status_desired",
+      "values": [
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "BLOCKED"
+        },
+        {
+          "value": "SIGNUP"
+        },
+        {
+          "value": "RECOVERY"
+        },
+        {
+          "value": "DENIED"
+        },
+        {
+          "value": "ABORTED"
+        },
+        {
+          "value": "FROZEN"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/user-onboarding",
+      "direction": "response",
+      "field": "user_verification_status_desired",
+      "values": [
+        {
+          "value": "NONE"
+        },
+        {
+          "value": "VERIFIED"
+        }
+      ]
+    }
+  ]
+}

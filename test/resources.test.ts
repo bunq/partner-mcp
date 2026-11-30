@@ -50,3 +50,12 @@ test("a large reply is complete when the client closes its input at once", () =>
   assert.equal(response.result.contents[0].text, readResource(URI_SPEC_PARTNER_API).text);
   assert.equal(run.status, 0);
 });
+
+test("the enum reference lists the onboarding values and keeps private catalogues out", () => {
+  const text = readResource("bunq://reference/enums").text;
+
+  assert.match(text, /`action_required`: `NONE`, `USER`, `SYSTEM`, `BLOCKED`/);
+  for (const forbidden of [/GINMON/, /KRAKEN/, /HYROX/, /COMPLIANCE_TRANSACTION_FILTER/, /PAYMENT_INVESTIGATION/]) {
+    assert.doesNotMatch(text, forbidden);
+  }
+});
