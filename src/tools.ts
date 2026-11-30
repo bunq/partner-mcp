@@ -565,6 +565,18 @@ export const TOOLS = [
   },
 
   {
+    name: "get_user_status",
+    description:
+      "Tells what blocks a provisioned user and the next tool to call, in one call: frozen, onboarding " +
+      "waiting for the user or for bunq, no main address, no monetary account. is_ready is true when " +
+      "nothing blocks. Use it when a user seems stuck, or before you create accounts, payments or cards.",
+    inputSchema: {
+      type: "object",
+      properties: { user_id: { type: "number", description: DESCRIPTION_USER_ID } },
+      required: ["user_id"],
+    },
+  },
+  {
     name: "get_user",
     description: "Gets a provisioned user with all details in one call: status, onboarding (action_required), main and postal address, freeze state and limits. The response key is UserPerson. In a user session only that user and its API key are readable.",
     inputSchema: {
