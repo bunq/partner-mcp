@@ -1099,6 +1099,14 @@ components:
               type: string
               example: "EUR"
         status:
+          description: |
+            - `ACTIVE`: The account works normally.
+            - `BLOCKED`: bunq blocked the account. The sub_status shows what still works.
+            - `CANCELLED`: The account is closed. The sub_status shows who closed it.
+            - `PENDING_REOPEN`: A reopen of a cancelled account is requested and in progress.
+            - `PENDING_ACCEPTANCE`: The account is open but cannot be used yet. bunq treats it like a blocked account.
+            - `PENDING_CLOSURE`: The account is being closed. It can no longer be used.
+            - `FROZEN`: The account is frozen, for example because the user is frozen. Unfreeze the user to use it again.
           type: string
           enum: [ACTIVE, BLOCKED, CANCELLED, PENDING_REOPEN, PENDING_ACCEPTANCE, PENDING_CLOSURE, FROZEN]
           example: "ACTIVE"
@@ -1185,6 +1193,14 @@ components:
               type: string
               example: "PLN"
         status:
+          description: |
+            - `ACTIVE`: The account works normally.
+            - `BLOCKED`: bunq blocked the account. The sub_status shows what still works.
+            - `CANCELLED`: The account is closed. The sub_status shows who closed it.
+            - `PENDING_REOPEN`: A reopen of a cancelled account is requested and in progress.
+            - `PENDING_ACCEPTANCE`: The account is open but cannot be used yet. bunq treats it like a blocked account.
+            - `PENDING_CLOSURE`: The account is being closed. It can no longer be used.
+            - `FROZEN`: The account is frozen, for example because the user is frozen. Unfreeze the user to use it again.
           type: string
           enum: [ACTIVE, BLOCKED, CANCELLED, PENDING_REOPEN, PENDING_ACCEPTANCE, PENDING_CLOSURE, FROZEN]
           example: "ACTIVE"
@@ -3631,7 +3647,18 @@ paths:
                             id: {type: integer, example: 3354}
                             created: {type: string, format: date-time}
                             updated: {type: string, format: date-time}
-                            status: {type: string, enum: [ACTIVE, BLOCKED, SIGNUP, RECOVERY, DENIED, ABORTED, FROZEN], example: "ACTIVE"}
+                            status:
+                              type: string
+                              enum: [ACTIVE, BLOCKED, SIGNUP, RECOVERY, DENIED, ABORTED, FROZEN]
+                              example: "ACTIVE"
+                              description: |
+                                - `ACTIVE`: The user can use bunq. Check the onboarding for open steps.
+                                - `BLOCKED`: bunq blocked the user.
+                                - `SIGNUP`: The user is still in signup.
+                                - `RECOVERY`: Mandatory information is overdue: a fulfillment passed its deadline. The user stays in RECOVERY until the information is provided. Read the onboarding for the open steps.
+                                - `DENIED`: bunq refused or ended the relationship with the user.
+                                - `ABORTED`: The relationship with the user ended. bunq released the user's aliases, as for DENIED.
+                                - `FROZEN`: You froze the user. Only session and unfreeze calls work.
                             sub_status: {type: string, example: "NONE"}
                             public_uuid: {type: string}
                             display_name: {type: string, example: "New bunqer"}
@@ -3744,7 +3771,18 @@ paths:
                           description: The provisioned user. Only the fields partners use most are listed.
                           properties:
                             id: {type: integer, example: 1}
-                            status: {type: string, enum: [ACTIVE, BLOCKED, SIGNUP, RECOVERY, DENIED, ABORTED, FROZEN], example: ACTIVE}
+                            status:
+                              type: string
+                              enum: [ACTIVE, BLOCKED, SIGNUP, RECOVERY, DENIED, ABORTED, FROZEN]
+                              example: "ACTIVE"
+                              description: |
+                                - `ACTIVE`: The user can use bunq. Check the onboarding for open steps.
+                                - `BLOCKED`: bunq blocked the user.
+                                - `SIGNUP`: The user is still in signup.
+                                - `RECOVERY`: Mandatory information is overdue: a fulfillment passed its deadline. The user stays in RECOVERY until the information is provided. Read the onboarding for the open steps.
+                                - `DENIED`: bunq refused or ended the relationship with the user.
+                                - `ABORTED`: The relationship with the user ended. bunq released the user's aliases, as for DENIED.
+                                - `FROZEN`: You froze the user. Only session and unfreeze calls work.
                             sub_status: {type: string, example: NONE}
                             public_uuid: {type: string}
                             first_name: {type: string, example: Victor}
