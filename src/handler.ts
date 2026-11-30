@@ -229,10 +229,12 @@ export async function executeOperation(operation: Operation, args: Args, client:
   const body = operation.body ? operation.body(args) : null;
   const encrypt = operation.encrypt ?? false;
 
+  const idempotencyKey = isPresent(args.idempotency_key) ? String(args.idempotency_key) : undefined;
+
   if (operation.scope === "user") {
-    return client.callForUser(Number(args.user_id), operation.method, path, body, encrypt);
+    return client.callForUser(Number(args.user_id), operation.method, path, body, encrypt, idempotencyKey);
   } else {
-    return client.call(operation.method, path, body, encrypt);
+    return client.call(operation.method, path, body, encrypt, idempotencyKey);
   }
 }
 

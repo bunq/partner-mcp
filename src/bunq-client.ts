@@ -39,6 +39,8 @@ const HEADER_CLIENT_SIGNATURE = "X-Bunq-Client-Signature";
 const HEADER_CLIENT_AUTHENTICATION = "X-Bunq-Client-Authentication";
 const CONTENT_TYPE_JSON = "application/json";
 const METHODS_WITHOUT_BODY = ["GET", "HEAD"];
+const METHODS_WITH_IDEMPOTENCY_KEY = ["POST", "PUT"];
+export const HEADER_CLIENT_IDEMPOTENCY_KEY = "X-Bunq-Client-Idempotency-Key";
 
 // ─── Errors ───────────────────────────────────────────────────────────────────
 
@@ -59,6 +61,17 @@ export class BunqSessionMissingError extends Error {
         `credential token first, then use the user_id it returns.`
     );
     this.name = "BunqSessionMissingError";
+  }
+}
+
+// ─── Idempotency key ──────────────────────────────────────────────────────────
+
+/** A create or update gets X-Bunq-Client-Idempotency-Key, so bunq never runs the same request twice. */
+export function determineHeaderIdempotencyKey(method: string, idempotencyKey: string | undefined): Record<string, string> {
+  if (METHODS_WITH_IDEMPOTENCY_KEY.includes(method)) {
+    return { [HEADER_CLIENT_IDEMPOTENCY_KEY]: idempotencyKey ?? randomUUID() };
+  } else {
+    return {};
   }
 }
 
@@ -106,6 +119,7 @@ interface SendOptions {
   headersExtra?: Record<string, string>;
   encrypt?: boolean;
   isSignatureExpected?: boolean;
+  idempotencyKey?: string;
 }
 
 export interface UserSessionResult {
@@ -173,10 +187,11 @@ export class BunqClient {
     method: string,
     path: string,
     body: Record<string, unknown> | null = null,
-    encrypt = false
+    encrypt = false,
+    idempotencyKey?: string
   ): Promise<Record<string, unknown>> {
     await this.ensureSession();
-    return this.sendWithRetry(this.state.partner!, method, path, { body, encrypt });
+    return this.sendWithRetry(this.state.partner!, method, path, { body, encrypt, idempotencyKey });
   }
 
   // ── Provisioned-user sessions ───────────────────────────────────────────────
@@ -243,10 +258,11 @@ export class BunqClient {
     method: string,
     path: string,
     body: Record<string, unknown> | null = null,
-    encrypt = false
+    encrypt = false,
+    idempotencyKey?: string
   ): Promise<Record<string, unknown>> {
     const context = await this.determineContextForUser(userId);
-    return this.sendWithRetry(context, method, path, { body, encrypt });
+    return this.sendWithRetry(context, method, path, { body, encrypt, idempotencyKey });
   }
 
   async uploadAttachment(
@@ -394,8 +410,10 @@ export class BunqClient {
     path: string,
     options: Omit<SendOptions, "authToken">
   ): Promise<Record<string, unknown>> {
+    // One key for the first send and the send after a new session: bunq releases the key on the 401.
+    const optionsSend = { ...options, headersExtra: { ...options.headersExtra, ...determineHeaderIdempotencyKey(method, options.idempotencyKey) } };
     try {
-      return await this.send(context, method, path, { ...options, authToken: context.sessionToken });
+      return await this.send(context, method, path, { ...optionsSend, authToken: context.sessionToken });
     } catch (error) {
       if (
         error instanceof BunqApiError &&
@@ -403,7 +421,7 @@ export class BunqClient {
         ERROR_DEVICE_SIGNATURE_PATTERN.test(error.message) === false
       ) {
         await this.renewSession(context);
-        return await this.send(context, method, path, { ...options, authToken: context.sessionToken });
+        return await this.send(context, method, path, { ...optionsSend, authToken: context.sessionToken });
       } else {
         throw error;
       }

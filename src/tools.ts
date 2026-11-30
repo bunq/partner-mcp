@@ -942,6 +942,12 @@ export const TOOLS = [
           type: "string",
           description: "Optional merchant reference for tracking (max 35 chars).",
         },
+        idempotency_key: {
+          type: "string",
+          description:
+            "Optional. A unique value for this payment, sent as X-Bunq-Client-Idempotency-Key. When a call " +
+            "times out or fails with a 5xx, call again with the SAME value: bunq then never runs the payment twice.",
+        },
       },
       required: ["user_id", "account_id", "amount", "description", "counterparty_iban"],
     },
@@ -994,6 +1000,12 @@ export const TOOLS = [
         merchant_reference: {
           type: "string",
           description: "Optional merchant reference for tracking.",
+        },
+        idempotency_key: {
+          type: "string",
+          description:
+            "Optional. A unique value for this payment, sent as X-Bunq-Client-Idempotency-Key. When a call " +
+            "times out or fails with a 5xx, call again with the SAME value: bunq then never runs the payment twice.",
         },
       },
       required: ["user_id", "account_id", "amount", "description", "counterparty_iban"],
