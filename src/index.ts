@@ -27,8 +27,10 @@ import { TOOLS } from "./tools.ts";
 import { handleTool } from "./handler.ts";
 import { INSTRUCTIONS, appendErrorHint } from "./knowledge.ts";
 import { ALL_RESOURCE, ResourceNotFoundError, readResource } from "./resources.ts";
+import { ALL_PROMPT, PromptArgumentError, getPrompt } from "./prompts.ts";
 
 const ERROR_CODE_RESOURCE_NOT_FOUND = -32002;
+const ERROR_CODE_INVALID_PARAMS = -32602;
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
@@ -107,7 +109,7 @@ async function dispatch(req: McpRequest): Promise<void> {
       case "initialize": {
         ok(id, {
           protocolVersion: "2024-11-05",
-          capabilities: { tools: {}, resources: {} },
+          capabilities: { tools: {}, resources: {}, prompts: {} },
           serverInfo: {
             name: "bunq-partner-mcp",
             version: "1.0.0",
@@ -161,9 +163,22 @@ async function dispatch(req: McpRequest): Promise<void> {
         break;
       }
 
-      // ── Prompts (not used) ──────────────────────────────────────────────────
+      // ── Prompts ─────────────────────────────────────────────────────────────
       case "prompts/list": {
-        ok(id, { prompts: [] });
+        ok(id, { prompts: ALL_PROMPT });
+        break;
+      }
+
+      case "prompts/get": {
+        try {
+          ok(id, getPrompt(String(params.name), (params.arguments ?? {}) as Record<string, unknown>));
+        } catch (promptErr) {
+          if (promptErr instanceof PromptArgumentError) {
+            err(id, ERROR_CODE_INVALID_PARAMS, promptErr.message);
+          } else {
+            throw promptErr;
+          }
+        }
         break;
       }
 
