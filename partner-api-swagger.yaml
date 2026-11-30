@@ -309,6 +309,57 @@ components:
                   type: string
                   example: "EUR"
 
+    UserAddress:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 4419
+          description: The ID of the address. Use it to read the address again.
+        created:
+          type: string
+          format: date-time
+          example: "2026-11-30 02:17:02.943512"
+        updated:
+          type: string
+          format: date-time
+          example: "2026-11-30 02:17:02.943512"
+        street:
+          type: string
+          example: "Brinkstraat"
+        house_number:
+          type: string
+          example: "32-H"
+        postal_code:
+          type: string
+          example: "1097VM"
+        city:
+          type: string
+          example: "Amsterdam"
+        country:
+          type: string
+          example: "NL"
+          description: ISO 3166-1 alpha-2 country code.
+        province:
+          type:
+          - string
+          - 'null'
+          example:
+        extra:
+          type:
+          - string
+          - 'null'
+          example:
+        mailbox_name:
+          type:
+          - string
+          - 'null'
+          example:
+          description: Name on the mailbox. For a postal address it is the user's display name when you did not send it.
+        is_user_address_updated:
+          type: boolean
+          example: false
+
     Error:
       type: object
       properties:
@@ -1366,8 +1417,9 @@ components:
       in: header
       required: false
       description: |
-        Device signature. Base64 SHA256-with-RSA signature, made with the device's private key on
-        the user's device, over this string:
+        Device signature. Base64 signature with SHA-256, made with the device's private key on
+        the user's device: `SHA256withRSA` (PKCS#1 v1.5) for an RSA device key, or
+        `SHA256withECDSA` (DER-encoded) for an elliptic curve device key. Signed string:
         `<X-Bunq-Device-Uuid>` + `\n` + `<X-Bunq-Device-Timestamp>` + `\n` + `<request body>`.
         The body must be byte-identical to the body you send.
       schema:
@@ -1377,6 +1429,8 @@ components:
       description: |
         Device encryption. Base64-encoded AES-256 key, RSA-encrypted with the public key of the
         device in `X-Bunq-Device-Uuid` (or with your installation key when you read your own card).
+        Device encryption works only for a device with an RSA key. A device with an elliptic curve
+        key gets a 400 on these endpoints.
       schema:
         type: string
     BunqDeviceEncryptionIv:
@@ -2541,6 +2595,77 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
+  /user/{userId}/address-main/{addressId}:
+    get:
+      tags:
+      - User Management
+      summary: Get Main Address
+      description: |
+        Get the main address of a provisioned user. The `addressId` is the `Id` that the POST
+        returned, or `address_main.id` in Get User. There is no listing.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        description: ID of the provisioned user.
+        schema:
+          type: integer
+      - name: addressId
+        in: path
+        required: true
+        description: ID of the address.
+        schema:
+          type: integer
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      responses:
+        '200':
+          description: The address
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        AddressUserMain:
+                          $ref: '#/components/schemas/UserAddress'
+              example:
+                Response:
+                - AddressUserMain:
+                    id: 4419
+                    created: "2026-11-30 02:17:02.943512"
+                    updated: "2026-11-30 02:17:02.943512"
+                    street: "Brinkstraat"
+                    house_number: "32-H"
+                    postal_code: "1097VM"
+                    city: "Amsterdam"
+                    country: "NL"
+                    province:
+                    extra:
+                    mailbox_name: 
+                    is_user_address_updated: false
+        '400':
+          description: |
+            The address is not found, for example an ID of the other address type or of another user
+            ("AddressUserMain with id \"4420\" not found.").
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
   /user/{userId}/address-postal:
     post:
       tags:
@@ -2608,6 +2733,77 @@ paths:
                 }
         '400':
           description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /user/{userId}/address-postal/{addressId}:
+    get:
+      tags:
+      - User Management
+      summary: Get Postal Address
+      description: |
+        Get the postal address of a provisioned user. The `addressId` is the `Id` that the POST
+        returned, or `address_postal.id` in Get User. There is no listing.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        description: ID of the provisioned user.
+        schema:
+          type: integer
+      - name: addressId
+        in: path
+        required: true
+        description: ID of the address.
+        schema:
+          type: integer
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      responses:
+        '200':
+          description: The address
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        AddressUserPostal:
+                          $ref: '#/components/schemas/UserAddress'
+              example:
+                Response:
+                - AddressUserPostal:
+                    id: 4420
+                    created: "2026-11-30 02:17:02.943512"
+                    updated: "2026-11-30 02:17:02.943512"
+                    street: "Brinkstraat"
+                    house_number: "32-H"
+                    postal_code: "1097VM"
+                    city: "Amsterdam"
+                    country: "NL"
+                    province:
+                    extra:
+                    mailbox_name: "New bunqer"
+                    is_user_address_updated: false
+        '400':
+          description: |
+            The address is not found, for example an ID of the other address type or of another user
+            ("AddressUserPostal with id \"4420\" not found.").
           content:
             application/json:
               schema:
@@ -3257,6 +3453,124 @@ paths:
                 }
         '400':
           description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /user/{userId}:
+    get:
+      tags:
+      - User Management
+      summary: Get User
+      description: |
+        Get a user with all its details in one call: status, onboarding, addresses, limits and
+        subscription. The response key is the user type: `UserPerson` for a provisioned person.
+
+        In the session of a provisioned user you can read only that user (`UserPerson`) and the API
+        key of the session (`UserApiKey`). Other IDs, also your own company, give a 400 "not found".
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        description: ID of the provisioned user.
+        schema:
+          type: integer
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      responses:
+        '200':
+          description: The user. Only the main fields are listed; the response has more.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        UserPerson:
+                          type: object
+                          properties:
+                            id: {type: integer, example: 3354}
+                            created: {type: string, format: date-time}
+                            updated: {type: string, format: date-time}
+                            status: {type: string, example: "ACTIVE"}
+                            sub_status: {type: string, example: "NONE"}
+                            public_uuid: {type: string}
+                            display_name: {type: string, example: "New bunqer"}
+                            first_name: {type: string, example: "New"}
+                            last_name: {type: string, example: "bunqer"}
+                            legal_name: {type: string, example: "New bunqer"}
+                            language: {type: string, example: "en_US"}
+                            region: {type: string, example: "nl_NL"}
+                            user_onboarding:
+                              type: object
+                              description: The current onboarding, the same object as Get User Onboarding.
+                            address_main:
+                              $ref: '#/components/schemas/UserAddress'
+                            address_postal:
+                              $ref: '#/components/schemas/UserAddress'
+                            freeze_user:
+                              type:
+                              - object
+                              - 'null'
+                              description: Set when you froze the user.
+                            customer_limit:
+                              type: object
+                              description: Limits of the user, for example the number of monetary accounts and cards left.
+              example:
+                Response:
+                - UserPerson:
+                    id: 3354
+                    created: "2026-11-30 02:17:01.308369"
+                    updated: "2026-11-30 02:17:02.700738"
+                    status: "ACTIVE"
+                    sub_status: "NONE"
+                    public_uuid: "14ef0d38-f28c-4b4a-b2ca-ad6c62ea7d17"
+                    display_name: "New bunqer"
+                    first_name: "New"
+                    last_name: "bunqer"
+                    legal_name: "New bunqer"
+                    language: "en_US"
+                    region: "nl_NL"
+                    user_onboarding:
+                      id: 2198
+                      type: "PARTNER_USER_PERSON"
+                      action_required: "NONE"
+                      status: "IDENTITY_VERIFICATION_PENDING"
+                    address_main:
+                      id: 4419
+                      street: "Brinkstraat"
+                      house_number: "32-H"
+                      postal_code: "1097VM"
+                      city: "Amsterdam"
+                      country: "NL"
+                    address_postal:
+                      id: 4420
+                      street: "Brinkstraat"
+                      house_number: "32-H"
+                      postal_code: "1097VM"
+                      city: "Amsterdam"
+                      country: "NL"
+                      mailbox_name: "New bunqer"
+                    freeze_user:
+                    customer_limit:
+                      limit_monetary_account: 3
+                      limit_monetary_account_remaining: 3
+        '400':
+          description: User not found, or not readable in this session
           content:
             application/json:
               schema:
@@ -6763,8 +7077,12 @@ paths:
         Register an end-user device for a provisioned user. Card secrets such as the card number
         must reach only the user's device, not your backend, so the device holds its own key pair.
 
-        - The device creates an RSA key pair (at least 2048 bits) and keeps the private key.
-          Send the public key in `client_public_key`. bunq never receives the private key.
+        - The device creates a key pair and keeps the private key. Send the public key in
+          `client_public_key`. bunq never receives the private key.
+        - Key types: RSA (at least 2048 bits), or elliptic curve on P-256, P-384 or P-521 (for
+          example a key in the iOS Secure Enclave). An elliptic curve device can sign payments, but
+          it cannot read endpoints with device encryption, such as the card number: use an RSA
+          device for those.
         - bunq creates its own key pair for the device and returns its public key in `ServerPublicKey`.
         - Store the `id` (to read or deactivate the device later) and the `public_uuid` (send it in
           `X-Bunq-Device-Uuid` on calls with device encryption, such as reading the card number).
@@ -6805,7 +7123,8 @@ paths:
                   type: string
                   description: |
                     The public key of the device in PEM format: the public part of the key pair the
-                    device created. RSA, at least 2048 bits. The device keeps the private key.
+                    device created. RSA (at least 2048 bits), or elliptic curve on P-256, P-384 or
+                    P-521. The device keeps the private key.
                   example: |
                     -----BEGIN PUBLIC KEY-----
                     ...
@@ -6843,8 +7162,9 @@ paths:
                     server_public_key: "-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----\n"
         '400':
           description: |
-            Bad request. Returned when the public key is malformed or shorter than 2048 bits
-            ("The device public key is not valid."), or when the user already has 20 active devices.
+            Bad request. Returned when the public key is malformed, an RSA key is shorter than 2048
+            bits, or the key type or curve is not supported ("The device public key is not valid."),
+            or when the user already has 20 active devices.
           content:
             application/json:
               schema:
