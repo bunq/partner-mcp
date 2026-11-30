@@ -9,6 +9,16 @@ const DESCRIPTION_USER_ID =
 
 export const TOOLS = [
 
+  // ── Guide ───────────────────────────────────────────────────────────────────
+  {
+    name: "get_partner_guide",
+    description:
+      "Returns the rules for using these tools: which session a tool uses, what user_id means, " +
+      "the order of the onboarding flow, which tool moves money where, and how to read errors. " +
+      "Read it once before the first call.",
+    inputSchema: { type: "object", properties: {}, required: [] },
+  },
+
   // ── Session ─────────────────────────────────────────────────────────────────
   {
     name: "get_session_info",
