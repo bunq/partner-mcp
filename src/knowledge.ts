@@ -15,6 +15,7 @@ Order of the flow
 1. create_provision, then get_provision until the status is ACTIVE.
 2. create_user_session for the provisioned user.
 3. Onboarding: set_address_main, set_address_postal, update_user_person, set_tax_resident, set_nationality, set_employment_status, start_identity_verification. Read list_user_onboardings to see what is still open: action_required USER means the user or you must act, SYSTEM means bunq is busy, NONE means done.
+   get_user shows the user with its onboarding, addresses and freeze state in one call.
 4. create_bank_account (EUR) or create_external_account (local currency).
 5. Payments, payment links (bunq.me tabs) and cards.
 
@@ -68,7 +69,7 @@ export const ALL_ERROR_HINT: readonly ErrorHint[] = [
   },
   {
     pattern: /The API key of the provisioned user is not active/,
-    hint: "The user's API key is not active (for example the user is blocked). Read get_provision and get_user_person to see the status.",
+    hint: "The user's API key is not active (for example the user is blocked). Read get_provision and get_user to see the status.",
   },
   {
     pattern: /Insufficient authorisation/,
