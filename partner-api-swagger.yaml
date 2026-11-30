@@ -14,6 +14,19 @@ info:
     - `X-Bunq-Client-Authentication`: Installation token (for device/session creation) or Session token (for API calls)
     - `X-Bunq-Client-Signature`: HMAC-SHA256 signature of request
     - `X-Bunq-Server-Signature`: Server signature in responses (verify with server public key)
+
+    ## Idempotency key
+    Send `X-Bunq-Client-Idempotency-Key` with a unique value on every create (POST) and update (PUT).
+    bunq runs a request with a given key only once per device, for 24 hours.
+    - After a 2xx, the key stays used: a replay with the same key gets a 400.
+    - After a 5xx, the key also stays used, because the outcome is unknown. Retry with the same key:
+      bunq then never runs the payment twice. Read the payments of the account to see the outcome.
+    - After a 4xx, bunq releases the key. You can fix the request and send it again with the same key.
+    - A reused key gets: "The X-Bunq-Client-Idempotency-Key header value was already used. Use a unique
+      value for each request."
+
+    The header is optional now. bunq will make it required for creates and updates on the partner
+    API, so send it already today.
   version: 1.0.0
   contact:
     name: bunq API Support
@@ -1347,6 +1360,17 @@ components:
       schema:
         type: string
         example: unique-request-id-123
+    BunqClientIdempotencyKey:
+      name: X-Bunq-Client-Idempotency-Key
+      in: header
+      required: false
+      description: |
+        A unique value for each create (POST) and update (PUT), for example a UUID. bunq runs a request
+        with a given key only once per device, for 24 hours. Retry a 5xx or a timeout with the same key;
+        after a 4xx the key is free again. Optional now, required later. See "Idempotency key" above.
+      schema:
+        type: string
+        example: 6f1c2a9e-3b7d-4e8a-9c21-5d0f4a7b8e13
     BunqClientAuthentication:
       name: X-Bunq-Client-Authentication
       in: header
@@ -1745,6 +1769,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -1885,6 +1910,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -1942,6 +1968,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -1990,6 +2017,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -2164,6 +2192,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -2208,6 +2237,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -2347,6 +2377,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -2492,6 +2523,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -2548,6 +2580,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -2691,6 +2724,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -2834,6 +2868,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -2905,6 +2940,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -2972,6 +3008,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -3094,6 +3131,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -3161,6 +3199,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -3352,6 +3391,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -3415,6 +3455,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -3663,6 +3704,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -3733,6 +3775,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: false
         content:
@@ -3784,6 +3827,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: false
         content:
@@ -3853,6 +3897,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -4006,6 +4051,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       - $ref: '#/components/parameters/BunqClientEncryptionIv'
       - $ref: '#/components/parameters/BunqClientEncryptionKey'
       - $ref: '#/components/parameters/BunqClientEncryptionHmac'
@@ -4110,6 +4156,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       - $ref: '#/components/parameters/BunqClientEncryptionIv'
       - $ref: '#/components/parameters/BunqClientEncryptionKey'
       - $ref: '#/components/parameters/BunqClientEncryptionHmac'
@@ -4317,6 +4364,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       - $ref: '#/components/parameters/BunqDeviceUuid'
       responses:
         '200':
@@ -4481,6 +4529,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -4599,6 +4648,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       - $ref: '#/components/parameters/BunqDeviceUuid'
       - $ref: '#/components/parameters/BunqDeviceTimestamp'
       - $ref: '#/components/parameters/BunqDeviceSignature'
@@ -5086,6 +5136,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -5473,6 +5524,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -5638,6 +5690,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -5708,6 +5761,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -5875,6 +5929,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -5960,6 +6015,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -6348,6 +6404,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -6597,6 +6654,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -6784,6 +6842,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -7028,6 +7087,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -7109,6 +7169,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:
@@ -7274,6 +7335,7 @@ paths:
       - *id006
       - *id007
       - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       requestBody:
         required: true
         content:

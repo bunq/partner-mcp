@@ -24,6 +24,7 @@ Money movement
 - From the user to your own bunq account: create_internal_transfer. It needs no device signature.
 - From the user to anyone else: create_payment. It needs the signature of the user's device (X-Bunq-Device-Signature), made on the device. This MCP has no device key, so such a payment gets a 401 here; send it from your backend.
 - From your company to the user: create_payment with your own partner user_id and one of your own accounts.
+- Every create and update carries X-Bunq-Client-Idempotency-Key. When create_payment or create_internal_transfer times out or fails with a 5xx, call it again with the same idempotency_key: bunq then never runs the payment twice. Use a new value for a new payment.
 
 Devices
 - register_device stores the device key of the user's phone (RSA 2048+ or elliptic curve P-256/P-384/P-521). bunq encrypts card data for that device; only an RSA device can read the card and the card number.
@@ -104,6 +105,12 @@ export const ALL_ERROR_HINT: readonly ErrorHint[] = [
     hint:
       "counterparty_iban must be the IBAN of one of your own bunq accounts. To pay anyone else for the user, " +
       "use create_payment with the user's device signature.",
+  },
+  {
+    pattern: /X-Bunq-Client-Idempotency-Key header value was already used/,
+    hint:
+      "bunq already ran a request with this idempotency key, or its outcome is unknown after a 5xx. Do not send " +
+      "the payment again: read the payments of the account first. For a new payment, use a new idempotency_key.",
   },
   {
     pattern: /Incorrect API key/,
