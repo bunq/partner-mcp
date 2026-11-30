@@ -1,0 +1,1683 @@
+{
+  "note": "Generated from the bunq backend definitions. Response values are every value bunq can return; request values are the values the backend knows, and the swagger lists the subset a partner may send.",
+  "fields": [
+    {
+      "path": "/device-server",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "BLOCKED"
+        },
+        {
+          "value": "NEEDS_CONFIRMATION"
+        },
+        {
+          "value": "OBSOLETE"
+        }
+      ]
+    },
+    {
+      "path": "/partner-audit-transaction",
+      "direction": "request",
+      "field": "type",
+      "values": [
+        {
+          "value": "DEPOSIT"
+        },
+        {
+          "value": "WITHDRAWAL"
+        }
+      ]
+    },
+    {
+      "path": "/partner-audit-transaction/{id}",
+      "direction": "response",
+      "field": "type",
+      "values": [
+        {
+          "value": "DEPOSIT"
+        },
+        {
+          "value": "WITHDRAWAL"
+        }
+      ]
+    },
+    {
+      "path": "/partner-user-provision",
+      "direction": "response",
+      "field": "action_required",
+      "values": [
+        {
+          "value": "NONE",
+          "description": "No action is open."
+        },
+        {
+          "value": "USER",
+          "description": "You need to provide extra information for the requested product."
+        },
+        {
+          "value": "SYSTEM",
+          "description": "Wait: bunq is processing the product."
+        }
+      ]
+    },
+    {
+      "path": "/partner-user-provision",
+      "direction": "response",
+      "field": "oauth_request.status",
+      "values": [
+        {
+          "value": "PENDING"
+        },
+        {
+          "value": "ACCEPTED"
+        },
+        {
+          "value": "REJECTED"
+        },
+        {
+          "value": "CANCELLED"
+        },
+        {
+          "value": "EXPIRED"
+        }
+      ]
+    },
+    {
+      "path": "/partner-user-provision",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "CREATED",
+          "description": "bunq received the provision and is processing it. The sub_status shows the step."
+        },
+        {
+          "value": "ACTIVE",
+          "description": "The user exists and the credential token is ready. Create the user session now: the token expires 1 hour (sandbox) or 4 hours (production) after this."
+        },
+        {
+          "value": "CANCELLED",
+          "description": "The provision was cancelled before it became active."
+        },
+        {
+          "value": "FAILED",
+          "description": "bunq could not create the user. Create a new provision."
+        },
+        {
+          "value": "CLOSED",
+          "description": "You closed the provision. It cannot be used again."
+        },
+        {
+          "value": "TOKEN_RESET_REQUESTED",
+          "description": "You asked for a new credential token. Wait until the status is ACTIVE again."
+        }
+      ]
+    },
+    {
+      "path": "/partner-user-provision",
+      "direction": "response",
+      "field": "sub_status",
+      "values": [
+        {
+          "value": "NONE",
+          "description": "No step is running."
+        },
+        {
+          "value": "PENDING_PROCESS_USER",
+          "description": "Step 1: bunq creates the user."
+        },
+        {
+          "value": "PENDING_PROCESS_RELATION_USER",
+          "description": "Step 2: bunq links the user to your company."
+        },
+        {
+          "value": "PENDING_PROCESS_OAUTH_REQUEST",
+          "description": "Step 3: bunq creates the API access that the user grants to you."
+        },
+        {
+          "value": "PENDING_PROCESS_USER_ONBOARDING",
+          "description": "Step 4: bunq creates the onboarding of the user."
+        },
+        {
+          "value": "PENDING_PROCESS_CLOSURE",
+          "description": "bunq is closing the provision after your close request."
+        },
+        {
+          "value": "PENDING_PROCESS_TOKEN_RESET",
+          "description": "bunq is creating a new credential token after your reset request."
+        }
+      ]
+    },
+    {
+      "path": "/partner-user-provision/{id}",
+      "direction": "request",
+      "field": "status",
+      "values": [
+        {
+          "value": "CREATED",
+          "description": "bunq received the provision and is processing it. The sub_status shows the step."
+        },
+        {
+          "value": "ACTIVE",
+          "description": "The user exists and the credential token is ready. Create the user session now: the token expires 1 hour (sandbox) or 4 hours (production) after this."
+        },
+        {
+          "value": "CANCELLED",
+          "description": "The provision was cancelled before it became active."
+        },
+        {
+          "value": "FAILED",
+          "description": "bunq could not create the user. Create a new provision."
+        },
+        {
+          "value": "CLOSED",
+          "description": "You closed the provision. It cannot be used again."
+        },
+        {
+          "value": "TOKEN_RESET_REQUESTED",
+          "description": "You asked for a new credential token. Wait until the status is ACTIVE again."
+        }
+      ]
+    },
+    {
+      "path": "/user-person/{id}",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE",
+          "description": "The user can use bunq. Check the onboarding for open steps."
+        },
+        {
+          "value": "BLOCKED",
+          "description": "bunq blocked the user."
+        },
+        {
+          "value": "SIGNUP",
+          "description": "The user is still in signup."
+        },
+        {
+          "value": "RECOVERY"
+        },
+        {
+          "value": "DENIED",
+          "description": "bunq refused or ended the relationship with the user."
+        },
+        {
+          "value": "ABORTED"
+        },
+        {
+          "value": "FROZEN",
+          "description": "You froze the user. Only session and unfreeze calls work."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE",
+          "description": "The user can use bunq. Check the onboarding for open steps."
+        },
+        {
+          "value": "BLOCKED",
+          "description": "bunq blocked the user."
+        },
+        {
+          "value": "SIGNUP",
+          "description": "The user is still in signup."
+        },
+        {
+          "value": "RECOVERY"
+        },
+        {
+          "value": "DENIED",
+          "description": "bunq refused or ended the relationship with the user."
+        },
+        {
+          "value": "ABORTED"
+        },
+        {
+          "value": "FROZEN",
+          "description": "You froze the user. Only session and unfreeze calls work."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card-credit",
+      "direction": "request",
+      "field": "order_status",
+      "values": [
+        {
+          "value": "NEW_CARD_REQUEST_RECEIVED"
+        },
+        {
+          "value": "CARD_REQUEST_PENDING"
+        },
+        {
+          "value": "SENT_FOR_PRODUCTION"
+        },
+        {
+          "value": "ACCEPTED_FOR_PRODUCTION"
+        },
+        {
+          "value": "DELIVERED_TO_CUSTOMER"
+        },
+        {
+          "value": "CARD_UPDATE_REQUESTED"
+        },
+        {
+          "value": "CARD_UPDATE_PENDING"
+        },
+        {
+          "value": "CARD_UPDATE_SENT"
+        },
+        {
+          "value": "CARD_UPDATE_ACCEPTED"
+        },
+        {
+          "value": "VIRTUAL_DELIVERY"
+        },
+        {
+          "value": "NEW_CARD_REQUEST_PENDING_USER_APPROVAL"
+        },
+        {
+          "value": "SENT_FOR_DELIVERY"
+        },
+        {
+          "value": "NEW_CARD_REQUEST_CANCELLED"
+        },
+        {
+          "value": "PENDING_CARD_DESIGN_CONFIRMATION"
+        },
+        {
+          "value": "CARD_DESIGN_REJECTED"
+        },
+        {
+          "value": "SHIPMENT_COMPLETED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card-credit",
+      "direction": "request",
+      "field": "product_type",
+      "values": [
+        {
+          "value": "MAESTRO_DEBIT"
+        },
+        {
+          "value": "MASTERCARD_DEBIT"
+        },
+        {
+          "value": "MASTERCARD_TRAVEL"
+        },
+        {
+          "value": "MASTERCARD_BUSINESS"
+        },
+        {
+          "value": "MASTERCARD_GREEN"
+        },
+        {
+          "value": "MASTERCARD_TRANSLINK"
+        },
+        {
+          "value": "MASTERCARD_CREDIT_PREPAID"
+        },
+        {
+          "value": "MASTERCARD_METAL"
+        },
+        {
+          "value": "MASTERCARD_CREDIT_CO_BRANDED"
+        },
+        {
+          "value": "MASTERCARD_DEBIT_CO_BRANDED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card-credit",
+      "direction": "request",
+      "field": "type",
+      "values": [
+        {
+          "value": "MAESTRO"
+        },
+        {
+          "value": "MASTERCARD"
+        },
+        {
+          "value": "MAESTRO_MOBILE_NFC"
+        },
+        {
+          "value": "MASTERCARD_MOBILE_NFC"
+        },
+        {
+          "value": "MAESTRO_VIRTUAL"
+        },
+        {
+          "value": "MASTERCARD_VIRTUAL"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card-debit",
+      "direction": "request",
+      "field": "order_status",
+      "values": [
+        {
+          "value": "NEW_CARD_REQUEST_RECEIVED"
+        },
+        {
+          "value": "CARD_REQUEST_PENDING"
+        },
+        {
+          "value": "SENT_FOR_PRODUCTION"
+        },
+        {
+          "value": "ACCEPTED_FOR_PRODUCTION"
+        },
+        {
+          "value": "DELIVERED_TO_CUSTOMER"
+        },
+        {
+          "value": "CARD_UPDATE_REQUESTED"
+        },
+        {
+          "value": "CARD_UPDATE_PENDING"
+        },
+        {
+          "value": "CARD_UPDATE_SENT"
+        },
+        {
+          "value": "CARD_UPDATE_ACCEPTED"
+        },
+        {
+          "value": "VIRTUAL_DELIVERY"
+        },
+        {
+          "value": "NEW_CARD_REQUEST_PENDING_USER_APPROVAL"
+        },
+        {
+          "value": "SENT_FOR_DELIVERY"
+        },
+        {
+          "value": "NEW_CARD_REQUEST_CANCELLED"
+        },
+        {
+          "value": "PENDING_CARD_DESIGN_CONFIRMATION"
+        },
+        {
+          "value": "CARD_DESIGN_REJECTED"
+        },
+        {
+          "value": "SHIPMENT_COMPLETED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card-debit",
+      "direction": "request",
+      "field": "product_type",
+      "values": [
+        {
+          "value": "MAESTRO_DEBIT"
+        },
+        {
+          "value": "MASTERCARD_DEBIT"
+        },
+        {
+          "value": "MASTERCARD_TRAVEL"
+        },
+        {
+          "value": "MASTERCARD_BUSINESS"
+        },
+        {
+          "value": "MASTERCARD_GREEN"
+        },
+        {
+          "value": "MASTERCARD_TRANSLINK"
+        },
+        {
+          "value": "MASTERCARD_CREDIT_PREPAID"
+        },
+        {
+          "value": "MASTERCARD_METAL"
+        },
+        {
+          "value": "MASTERCARD_CREDIT_CO_BRANDED"
+        },
+        {
+          "value": "MASTERCARD_DEBIT_CO_BRANDED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card-debit",
+      "direction": "request",
+      "field": "type",
+      "values": [
+        {
+          "value": "MAESTRO"
+        },
+        {
+          "value": "MASTERCARD"
+        },
+        {
+          "value": "MAESTRO_MOBILE_NFC"
+        },
+        {
+          "value": "MASTERCARD_MOBILE_NFC"
+        },
+        {
+          "value": "MAESTRO_VIRTUAL"
+        },
+        {
+          "value": "MASTERCARD_VIRTUAL"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card/{id}",
+      "direction": "response",
+      "field": "order_status",
+      "values": [
+        {
+          "value": "NEW_CARD_REQUEST_RECEIVED"
+        },
+        {
+          "value": "CARD_REQUEST_PENDING"
+        },
+        {
+          "value": "SENT_FOR_PRODUCTION"
+        },
+        {
+          "value": "ACCEPTED_FOR_PRODUCTION"
+        },
+        {
+          "value": "DELIVERED_TO_CUSTOMER"
+        },
+        {
+          "value": "CARD_UPDATE_REQUESTED"
+        },
+        {
+          "value": "CARD_UPDATE_PENDING"
+        },
+        {
+          "value": "CARD_UPDATE_SENT"
+        },
+        {
+          "value": "CARD_UPDATE_ACCEPTED"
+        },
+        {
+          "value": "VIRTUAL_DELIVERY"
+        },
+        {
+          "value": "NEW_CARD_REQUEST_PENDING_USER_APPROVAL"
+        },
+        {
+          "value": "SENT_FOR_DELIVERY"
+        },
+        {
+          "value": "NEW_CARD_REQUEST_CANCELLED"
+        },
+        {
+          "value": "PENDING_CARD_DESIGN_CONFIRMATION"
+        },
+        {
+          "value": "CARD_DESIGN_REJECTED"
+        },
+        {
+          "value": "SHIPMENT_COMPLETED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card/{id}",
+      "direction": "response",
+      "field": "product_type",
+      "values": [
+        {
+          "value": "MAESTRO_DEBIT"
+        },
+        {
+          "value": "MASTERCARD_DEBIT"
+        },
+        {
+          "value": "MASTERCARD_TRAVEL"
+        },
+        {
+          "value": "MASTERCARD_BUSINESS"
+        },
+        {
+          "value": "MASTERCARD_GREEN"
+        },
+        {
+          "value": "MASTERCARD_TRANSLINK"
+        },
+        {
+          "value": "MASTERCARD_CREDIT_PREPAID"
+        },
+        {
+          "value": "MASTERCARD_METAL"
+        },
+        {
+          "value": "MASTERCARD_CREDIT_CO_BRANDED"
+        },
+        {
+          "value": "MASTERCARD_DEBIT_CO_BRANDED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card/{id}",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE",
+          "description": "The card can be used."
+        },
+        {
+          "value": "DEACTIVATED",
+          "description": "The card is switched off. It can be switched on again."
+        },
+        {
+          "value": "LOST",
+          "description": "The card is reported lost and cannot be used again."
+        },
+        {
+          "value": "STOLEN",
+          "description": "The card is reported stolen and cannot be used again."
+        },
+        {
+          "value": "CANCELLED",
+          "description": "The card is cancelled and cannot be used again."
+        },
+        {
+          "value": "BLOCKED_PIN_TRIES_EXCEEDED",
+          "description": "Blocked after too many wrong PIN entries."
+        },
+        {
+          "value": "EXPIRED",
+          "description": "The card passed its expiry date."
+        },
+        {
+          "value": "FROZEN",
+          "description": "The card is frozen, for example because the user is frozen."
+        },
+        {
+          "value": "BLOCKED_CREDIT_LINE_REPAYMENT_OVERDUE",
+          "description": "A credit card blocked because a repayment is overdue."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card/{id}",
+      "direction": "response",
+      "field": "sub_status",
+      "values": [
+        {
+          "value": "NONE",
+          "description": "No extra state."
+        },
+        {
+          "value": "REPLACED",
+          "description": "A new card replaces this card."
+        },
+        {
+          "value": "PIN_NOT_SET_AFTER_ACTIVATION",
+          "description": "The card is active, but the user has not set a PIN yet."
+        },
+        {
+          "value": "PIN_SET_BEFORE_PRODUCTION",
+          "description": "The PIN was set when the card was ordered, before production."
+        },
+        {
+          "value": "MASTERCARD_FRAUD_PREVENTION",
+          "description": "bunq changed the card state for fraud prevention."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card/{id}",
+      "direction": "response",
+      "field": "sub_type",
+      "values": [
+        {
+          "value": "NONE"
+        },
+        {
+          "value": "WILDCARD"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/card/{id}",
+      "direction": "response",
+      "field": "type",
+      "values": [
+        {
+          "value": "MAESTRO"
+        },
+        {
+          "value": "MASTERCARD"
+        },
+        {
+          "value": "MAESTRO_MOBILE_NFC"
+        },
+        {
+          "value": "MASTERCARD_MOBILE_NFC"
+        },
+        {
+          "value": "MAESTRO_VIRTUAL"
+        },
+        {
+          "value": "MASTERCARD_VIRTUAL"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/challenge-request",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "CREATED",
+          "description": "A 3DS challenge waits for the user's decision. Accept or reject it."
+        },
+        {
+          "value": "ACCEPTED_PENDING_RESPONSE",
+          "description": "Accepted. bunq is sending the answer to the card network."
+        },
+        {
+          "value": "ACCEPTED",
+          "description": "Final: accepted and confirmed to the card network."
+        },
+        {
+          "value": "REJECTED_PENDING_RESPONSE",
+          "description": "Rejected. bunq is sending the answer to the card network."
+        },
+        {
+          "value": "REJECTED",
+          "description": "Final: rejected and confirmed to the card network."
+        },
+        {
+          "value": "EXPIRED_PENDING_RESPONSE",
+          "description": "Nobody answered in time. bunq is sending the expiry to the card network."
+        },
+        {
+          "value": "EXPIRED",
+          "description": "Final: nobody answered in time."
+        },
+        {
+          "value": "FAILED",
+          "description": "Final: bunq could not complete the challenge."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/challenge-request/{id}",
+      "direction": "request",
+      "field": "status",
+      "values": [
+        {
+          "value": "CREATED",
+          "description": "A 3DS challenge waits for the user's decision. Accept or reject it."
+        },
+        {
+          "value": "ACCEPTED_PENDING_RESPONSE",
+          "description": "Accepted. bunq is sending the answer to the card network."
+        },
+        {
+          "value": "ACCEPTED",
+          "description": "Final: accepted and confirmed to the card network."
+        },
+        {
+          "value": "REJECTED_PENDING_RESPONSE",
+          "description": "Rejected. bunq is sending the answer to the card network."
+        },
+        {
+          "value": "REJECTED",
+          "description": "Final: rejected and confirmed to the card network."
+        },
+        {
+          "value": "EXPIRED_PENDING_RESPONSE",
+          "description": "Nobody answered in time. bunq is sending the expiry to the card network."
+        },
+        {
+          "value": "EXPIRED",
+          "description": "Final: nobody answered in time."
+        },
+        {
+          "value": "FAILED",
+          "description": "Final: bunq could not complete the challenge."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/device-anonymous/{id}",
+      "direction": "request",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE",
+          "description": "The device can sign requests and receive encrypted responses."
+        },
+        {
+          "value": "BLOCKED",
+          "description": "bunq blocked the device."
+        },
+        {
+          "value": "NEEDS_CONFIRMATION",
+          "description": "Not used for partner devices."
+        },
+        {
+          "value": "OBSOLETE",
+          "description": "You deactivated the device. bunq refuses its calls."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/device-anonymous/{id}",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE",
+          "description": "The device can sign requests and receive encrypted responses."
+        },
+        {
+          "value": "BLOCKED",
+          "description": "bunq blocked the device."
+        },
+        {
+          "value": "NEEDS_CONFIRMATION",
+          "description": "Not used for partner devices."
+        },
+        {
+          "value": "OBSOLETE",
+          "description": "You deactivated the device. bunq refuses its calls."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/identity-verification-session",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "CREATED",
+          "description": "The session exists. The user has not finished the identity check in the SDK yet."
+        },
+        {
+          "value": "SUBMITTED",
+          "description": "The user finished the SDK flow and you submitted the session. bunq is checking the result."
+        },
+        {
+          "value": "PROCESSED",
+          "description": "Final: bunq processed the result of the identity check."
+        },
+        {
+          "value": "CANCELLED",
+          "description": "Final: the session was cancelled."
+        },
+        {
+          "value": "FAILED",
+          "description": "Final: the identity check failed. Start a new session."
+        },
+        {
+          "value": "EXPIRED",
+          "description": "Final: the session expired before it was finished. Start a new session."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/identity-verification-session/{id}",
+      "direction": "request",
+      "field": "status",
+      "values": [
+        {
+          "value": "CREATED",
+          "description": "The session exists. The user has not finished the identity check in the SDK yet."
+        },
+        {
+          "value": "SUBMITTED",
+          "description": "The user finished the SDK flow and you submitted the session. bunq is checking the result."
+        },
+        {
+          "value": "PROCESSED",
+          "description": "Final: bunq processed the result of the identity check."
+        },
+        {
+          "value": "CANCELLED",
+          "description": "Final: the session was cancelled."
+        },
+        {
+          "value": "FAILED",
+          "description": "Final: the identity check failed. Start a new session."
+        },
+        {
+          "value": "EXPIRED",
+          "description": "Final: the session expired before it was finished. Start a new session."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account",
+      "direction": "response",
+      "field": "service",
+      "values": [
+        {
+          "value": "CURRENCY_CLOUD"
+        },
+        {
+          "value": "AIIA"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE",
+          "description": "The account works normally."
+        },
+        {
+          "value": "BLOCKED",
+          "description": "bunq blocked the account. The sub_status shows what still works."
+        },
+        {
+          "value": "CANCELLED",
+          "description": "The account is closed. The sub_status shows who closed it."
+        },
+        {
+          "value": "PENDING_REOPEN",
+          "description": "A reopen of a cancelled account is requested and in progress."
+        },
+        {
+          "value": "PENDING_ACCEPTANCE"
+        },
+        {
+          "value": "PENDING_CLOSURE",
+          "description": "The account is being closed. It can no longer be used."
+        },
+        {
+          "value": "FROZEN",
+          "description": "The account is frozen, for example because the user is frozen. Unfreeze the user to use it again."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account",
+      "direction": "response",
+      "field": "sub_status",
+      "values": [
+        {
+          "value": "NONE",
+          "description": "No restriction."
+        },
+        {
+          "value": "ONLY_ACCEPTING_INCOMING",
+          "description": "Blocked for outgoing money. Incoming payments still arrive."
+        },
+        {
+          "value": "COMPLETELY",
+          "description": "Blocked for incoming and outgoing money."
+        },
+        {
+          "value": "REDEMPTION_INVOLUNTARY",
+          "description": "Cancelled by bunq."
+        },
+        {
+          "value": "REDEMPTION_VOLUNTARY",
+          "description": "Cancelled on request of the user or of you."
+        },
+        {
+          "value": "PERMANENT",
+          "description": "Blocked by bunq without an end date."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account-bank",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE",
+          "description": "The account works normally."
+        },
+        {
+          "value": "BLOCKED",
+          "description": "bunq blocked the account. The sub_status shows what still works."
+        },
+        {
+          "value": "CANCELLED",
+          "description": "The account is closed. The sub_status shows who closed it."
+        },
+        {
+          "value": "PENDING_REOPEN",
+          "description": "A reopen of a cancelled account is requested and in progress."
+        },
+        {
+          "value": "PENDING_ACCEPTANCE"
+        },
+        {
+          "value": "PENDING_CLOSURE",
+          "description": "The account is being closed. It can no longer be used."
+        },
+        {
+          "value": "FROZEN",
+          "description": "The account is frozen, for example because the user is frozen. Unfreeze the user to use it again."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account-bank",
+      "direction": "response",
+      "field": "sub_status",
+      "values": [
+        {
+          "value": "NONE",
+          "description": "No restriction."
+        },
+        {
+          "value": "ONLY_ACCEPTING_INCOMING",
+          "description": "Blocked for outgoing money. Incoming payments still arrive."
+        },
+        {
+          "value": "COMPLETELY",
+          "description": "Blocked for incoming and outgoing money."
+        },
+        {
+          "value": "REDEMPTION_INVOLUNTARY",
+          "description": "Cancelled by bunq."
+        },
+        {
+          "value": "REDEMPTION_VOLUNTARY",
+          "description": "Cancelled on request of the user or of you."
+        },
+        {
+          "value": "PERMANENT",
+          "description": "Blocked by bunq without an end date."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account-bank/{id}",
+      "direction": "request",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE",
+          "description": "The account works normally."
+        },
+        {
+          "value": "BLOCKED",
+          "description": "bunq blocked the account. The sub_status shows what still works."
+        },
+        {
+          "value": "CANCELLED",
+          "description": "The account is closed. The sub_status shows who closed it."
+        },
+        {
+          "value": "PENDING_REOPEN",
+          "description": "A reopen of a cancelled account is requested and in progress."
+        },
+        {
+          "value": "PENDING_ACCEPTANCE"
+        },
+        {
+          "value": "PENDING_CLOSURE",
+          "description": "The account is being closed. It can no longer be used."
+        },
+        {
+          "value": "FROZEN",
+          "description": "The account is frozen, for example because the user is frozen. Unfreeze the user to use it again."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account-bank/{id}",
+      "direction": "request",
+      "field": "sub_status",
+      "values": [
+        {
+          "value": "NONE",
+          "description": "No restriction."
+        },
+        {
+          "value": "ONLY_ACCEPTING_INCOMING",
+          "description": "Blocked for outgoing money. Incoming payments still arrive."
+        },
+        {
+          "value": "COMPLETELY",
+          "description": "Blocked for incoming and outgoing money."
+        },
+        {
+          "value": "REDEMPTION_INVOLUNTARY",
+          "description": "Cancelled by bunq."
+        },
+        {
+          "value": "REDEMPTION_VOLUNTARY",
+          "description": "Cancelled on request of the user or of you."
+        },
+        {
+          "value": "PERMANENT",
+          "description": "Blocked by bunq without an end date."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account-external",
+      "direction": "request",
+      "field": "service",
+      "values": [
+        {
+          "value": "CURRENCY_CLOUD"
+        },
+        {
+          "value": "AIIA"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account-external",
+      "direction": "response",
+      "field": "service",
+      "values": [
+        {
+          "value": "CURRENCY_CLOUD"
+        },
+        {
+          "value": "AIIA"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account-external",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE",
+          "description": "The account works normally."
+        },
+        {
+          "value": "BLOCKED",
+          "description": "bunq blocked the account. The sub_status shows what still works."
+        },
+        {
+          "value": "CANCELLED",
+          "description": "The account is closed. The sub_status shows who closed it."
+        },
+        {
+          "value": "PENDING_REOPEN",
+          "description": "A reopen of a cancelled account is requested and in progress."
+        },
+        {
+          "value": "PENDING_ACCEPTANCE"
+        },
+        {
+          "value": "PENDING_CLOSURE",
+          "description": "The account is being closed. It can no longer be used."
+        },
+        {
+          "value": "FROZEN",
+          "description": "The account is frozen, for example because the user is frozen. Unfreeze the user to use it again."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account-external",
+      "direction": "response",
+      "field": "sub_status",
+      "values": [
+        {
+          "value": "NONE",
+          "description": "No restriction."
+        },
+        {
+          "value": "ONLY_ACCEPTING_INCOMING",
+          "description": "Blocked for outgoing money. Incoming payments still arrive."
+        },
+        {
+          "value": "COMPLETELY",
+          "description": "Blocked for incoming and outgoing money."
+        },
+        {
+          "value": "REDEMPTION_INVOLUNTARY",
+          "description": "Cancelled by bunq."
+        },
+        {
+          "value": "REDEMPTION_VOLUNTARY",
+          "description": "Cancelled on request of the user or of you."
+        },
+        {
+          "value": "PERMANENT",
+          "description": "Blocked by bunq without an end date."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account-external/{id}",
+      "direction": "request",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE",
+          "description": "The account works normally."
+        },
+        {
+          "value": "BLOCKED",
+          "description": "bunq blocked the account. The sub_status shows what still works."
+        },
+        {
+          "value": "CANCELLED",
+          "description": "The account is closed. The sub_status shows who closed it."
+        },
+        {
+          "value": "PENDING_REOPEN",
+          "description": "A reopen of a cancelled account is requested and in progress."
+        },
+        {
+          "value": "PENDING_ACCEPTANCE"
+        },
+        {
+          "value": "PENDING_CLOSURE",
+          "description": "The account is being closed. It can no longer be used."
+        },
+        {
+          "value": "FROZEN",
+          "description": "The account is frozen, for example because the user is frozen. Unfreeze the user to use it again."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account-external/{id}",
+      "direction": "request",
+      "field": "sub_status",
+      "values": [
+        {
+          "value": "NONE",
+          "description": "No restriction."
+        },
+        {
+          "value": "ONLY_ACCEPTING_INCOMING",
+          "description": "Blocked for outgoing money. Incoming payments still arrive."
+        },
+        {
+          "value": "COMPLETELY",
+          "description": "Blocked for incoming and outgoing money."
+        },
+        {
+          "value": "REDEMPTION_INVOLUNTARY",
+          "description": "Cancelled by bunq."
+        },
+        {
+          "value": "REDEMPTION_VOLUNTARY",
+          "description": "Cancelled on request of the user or of you."
+        },
+        {
+          "value": "PERMANENT",
+          "description": "Blocked by bunq without an end date."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account/{id}/bunqme-tab",
+      "direction": "request",
+      "field": "payment_method",
+      "values": [
+        {
+          "value": "APPLE_PAY",
+          "description": "Add money securely via Apple Pay"
+        },
+        {
+          "value": "BANCONTACT",
+          "description": "Add money in real time via Bancontact"
+        },
+        {
+          "value": "BANK_TRANSFER",
+          "description": "Classic regular bank transfer, can take up to 2 business days"
+        },
+        {
+          "value": "BARZAHLEN",
+          "description": "Deposit cash with a barcode at the nearest payment point"
+        },
+        {
+          "value": "BUNQ_TRANSFER",
+          "description": "Instant transfer from another Bank Account"
+        },
+        {
+          "value": "CARD",
+          "description": "Use your Credit or Debit card - arrives instantly"
+        },
+        {
+          "value": "CURRENCY_CONVERSION",
+          "description": "Exchange currencies between your accounts"
+        },
+        {
+          "value": "GOOGLE_PAY",
+          "description": "Add money securely via Google Pay"
+        },
+        {
+          "value": "IDEAL",
+          "description": "Add money in real time via iDEAL"
+        },
+        {
+          "value": "KLARNA_PAY_NOW",
+          "description": "Add money in real time with Klarna Pay Now"
+        },
+        {
+          "value": "PAYSAFECASH",
+          "description": "Deposit cash with a barcode at the nearest payment point"
+        },
+        {
+          "value": "SOFORT",
+          "description": "Add money in real time with SOFORT"
+        },
+        {
+          "value": "OPEN_BANKING",
+          "description": "Easily top up your account via another bank account"
+        },
+        {
+          "value": "BIZUM",
+          "description": "Add money in real time via Bizum"
+        },
+        {
+          "value": "WERO",
+          "description": "Add money in real time via Wero"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account/{id}/bunqme-tab",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "WAITING_FOR_PAYMENT",
+          "description": "The link is open and can be paid."
+        },
+        {
+          "value": "CANCELLED",
+          "description": "The account is closed. The sub_status shows who closed it."
+        },
+        {
+          "value": "EXPIRED",
+          "description": "The link passed its expiry time."
+        },
+        {
+          "value": "PAID",
+          "description": "The link is paid."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account/{id}/bunqme-tab",
+      "direction": "response",
+      "field": "type",
+      "values": [
+        {
+          "value": "BUNQ_ME"
+        },
+        {
+          "value": "SPLIT_RECEIPT"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account/{id}/bunqme-tab/{id}",
+      "direction": "request",
+      "field": "status",
+      "values": [
+        {
+          "value": "WAITING_FOR_PAYMENT",
+          "description": "The link is open and can be paid."
+        },
+        {
+          "value": "CANCELLED",
+          "description": "The account is closed. The sub_status shows who closed it."
+        },
+        {
+          "value": "EXPIRED",
+          "description": "The link passed its expiry time."
+        },
+        {
+          "value": "PAID",
+          "description": "The link is paid."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account/{id}/partner-transfer-internal",
+      "direction": "response",
+      "field": "payment.sub_type",
+      "values": [
+        {
+          "value": "PAYMENT"
+        },
+        {
+          "value": "WITHDRAWAL"
+        },
+        {
+          "value": "REVERSAL"
+        },
+        {
+          "value": "REQUEST"
+        },
+        {
+          "value": "BILLING"
+        },
+        {
+          "value": "SCT"
+        },
+        {
+          "value": "SDD"
+        },
+        {
+          "value": "NLO"
+        },
+        {
+          "value": "REWARD"
+        },
+        {
+          "value": "CONVERSION"
+        },
+        {
+          "value": "DEPOSIT"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/monetary-account/{id}/payment",
+      "direction": "response",
+      "field": "sub_type",
+      "values": [
+        {
+          "value": "PAYMENT"
+        },
+        {
+          "value": "WITHDRAWAL"
+        },
+        {
+          "value": "REVERSAL"
+        },
+        {
+          "value": "REQUEST"
+        },
+        {
+          "value": "BILLING"
+        },
+        {
+          "value": "SCT"
+        },
+        {
+          "value": "SDD"
+        },
+        {
+          "value": "NLO"
+        },
+        {
+          "value": "REWARD"
+        },
+        {
+          "value": "CONVERSION"
+        },
+        {
+          "value": "DEPOSIT"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/oauth-client",
+      "direction": "request",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "CANCELLED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/oauth-client",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "ACTIVE",
+          "description": "Client is active and operational"
+        },
+        {
+          "value": "CANCELLED",
+          "description": "Client has been cancelled"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/user-employment-status",
+      "direction": "request",
+      "field": "type",
+      "values": [
+        {
+          "value": "EMPLOYED"
+        },
+        {
+          "value": "UNEMPLOYED"
+        },
+        {
+          "value": "STUDENT"
+        },
+        {
+          "value": "SELF_EMPLOYED"
+        },
+        {
+          "value": "RETIRED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/user-employment-status",
+      "direction": "response",
+      "field": "type",
+      "values": [
+        {
+          "value": "EMPLOYED"
+        },
+        {
+          "value": "UNEMPLOYED"
+        },
+        {
+          "value": "STUDENT"
+        },
+        {
+          "value": "SELF_EMPLOYED"
+        },
+        {
+          "value": "RETIRED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/user-information-inquiry",
+      "direction": "response",
+      "field": "all_entry.status",
+      "values": [
+        {
+          "value": "PENDING",
+          "description": "Not yet addressed by the user"
+        },
+        {
+          "value": "SUBMITTED",
+          "description": "User has submitted a response via the conversation"
+        },
+        {
+          "value": "APPROVED",
+          "description": "Manually approved"
+        },
+        {
+          "value": "CANCELLED",
+          "description": "No longer requires action"
+        },
+        {
+          "value": "REJECTED",
+          "description": "Manually rejected"
+        },
+        {
+          "value": "WAITING_FOR_REVIEW",
+          "description": "Submission received and queued for review"
+        },
+        {
+          "value": "AUTO_APPROVED",
+          "description": "Automatically approved by evaluation"
+        },
+        {
+          "value": "AUTO_REJECTED",
+          "description": "Automatically rejected by evaluation"
+        },
+        {
+          "value": "SKIPPED_BY_USER",
+          "description": "The user skipped this document."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/user-information-inquiry",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "EXPECTING_REPLY_FROM_USER",
+          "description": "Open and awaiting user action"
+        },
+        {
+          "value": "EXPECTING_REPLY_FROM_BUNQ",
+          "description": "User has responded; bunq is processing"
+        },
+        {
+          "value": "FINALIZED",
+          "description": "Fully resolved"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/user-onboarding",
+      "direction": "request",
+      "field": "user_status_desired",
+      "values": [
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "BLOCKED"
+        },
+        {
+          "value": "SIGNUP"
+        },
+        {
+          "value": "RECOVERY"
+        },
+        {
+          "value": "DENIED"
+        },
+        {
+          "value": "ABORTED"
+        },
+        {
+          "value": "FROZEN"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/user-onboarding",
+      "direction": "request",
+      "field": "user_verification_status_desired",
+      "values": [
+        {
+          "value": "NONE"
+        },
+        {
+          "value": "VERIFIED"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/user-onboarding",
+      "direction": "response",
+      "field": "action_required",
+      "values": [
+        {
+          "value": "NONE",
+          "description": "No action is open."
+        },
+        {
+          "value": "USER",
+          "description": "The user or you must provide information. Read the onboarding for the open steps."
+        },
+        {
+          "value": "SYSTEM",
+          "description": "bunq is processing or reviewing. Wait."
+        },
+        {
+          "value": "BLOCKED",
+          "description": "The onboarding waits for the verification of another user, for example a director."
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/user-onboarding",
+      "direction": "response",
+      "field": "user_status_desired",
+      "values": [
+        {
+          "value": "ACTIVE"
+        },
+        {
+          "value": "BLOCKED"
+        },
+        {
+          "value": "SIGNUP"
+        },
+        {
+          "value": "RECOVERY"
+        },
+        {
+          "value": "DENIED"
+        },
+        {
+          "value": "ABORTED"
+        },
+        {
+          "value": "FROZEN"
+        }
+      ]
+    },
+    {
+      "path": "/user/{id}/user-onboarding",
+      "direction": "response",
+      "field": "user_verification_status_desired",
+      "values": [
+        {
+          "value": "NONE"
+        },
+        {
+          "value": "VERIFIED"
+        }
+      ]
+    }
+  ]
+}

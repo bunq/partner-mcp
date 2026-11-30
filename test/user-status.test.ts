@@ -56,6 +56,16 @@ test("onboarding that waits for bunq passes on the waiting message and names no 
   assert.match(status.all_blocking[0].reason, /Sit tight\./);
 });
 
+test("onboarding blocked by another user names no tool and the user is not ready", () => {
+  const user = createUser({ user_onboarding: { status: "IDENTITY_VERIFICATION_PENDING", action_required: "BLOCKED" } });
+  const status = determineUserStatus(user, ACCOUNT_ONE, null);
+
+  assert.equal(status.is_ready, false);
+  assert.equal(status.all_blocking.length, 1);
+  assert.equal(status.all_blocking[0].tool, null);
+  assert.match(status.all_blocking[0].reason, /another user/);
+});
+
 test("a user without address and account gets both next steps", () => {
   const status = determineUserStatus(createUser({ address_main: null }), {}, null);
 
