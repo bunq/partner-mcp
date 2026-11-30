@@ -2,6 +2,7 @@ import { BunqClient } from "./bunq-client.ts";
 import { OPERATIONS, isPresent, type Args, type Operation } from "./operations.ts";
 import { TOOLS } from "./tools.ts";
 import { INSTRUCTIONS } from "./knowledge.ts";
+import { determineUserStatus } from "./user-status.ts";
 
 const PATH_PLACEHOLDER = /\{([a-z_0-9]+)\}/g;
 const BASE64_PATTERN = /^[A-Za-z0-9+/\s]*={0,2}$/;
@@ -31,6 +32,19 @@ const TOOL_BY_NAME = new Map<string, ToolDefinition>(
 /** Tools that are not a single API call, so they have no entry in OPERATIONS. */
 const TOOL_CUSTOM: Record<string, (args: Args, client: BunqClient) => Promise<unknown>> = {
   get_partner_guide: async () => ({ guide: INSTRUCTIONS }),
+
+  get_user_status: async (args, client) => {
+    const userId = Number(args.user_id);
+    const userResponse = await client.callForUser(userId, "GET", `/user/${userId}`);
+    let accountResponse: Record<string, unknown> | null = null;
+    let accountError: string | null = null;
+    try {
+      accountResponse = await client.callForUser(userId, "GET", `/user/${userId}/monetary-account`);
+    } catch (error) {
+      accountError = error instanceof Error ? error.message : String(error);
+    }
+    return determineUserStatus(userResponse, accountResponse, accountError);
+  },
 
   get_session_info: async (_args, client) => {
     await client.ensureSession();
