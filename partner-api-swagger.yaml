@@ -217,7 +217,13 @@ components:
           type: string
           enum: [WAITING_FOR_PAYMENT, CANCELLED, EXPIRED, PAID]
           example: "WAITING_FOR_PAYMENT"
-          description: Current status of the bunq.me tab.
+          description: |
+            Current status of the bunq.me tab.
+
+            - `WAITING_FOR_PAYMENT`: The link is open and can be paid.
+            - `CANCELLED`: The account is closed. The sub_status shows who closed it.
+            - `EXPIRED`: The link passed its expiry time.
+            - `PAID`: The link is paid.
         type:
           enum: [BUNQ_ME, SPLIT_RECEIPT]
           type: string
@@ -439,6 +445,16 @@ components:
             - `APPROVED`: Manually approved
             - `REJECTED`: Manually rejected
             - `CANCELLED`: No longer requires action
+
+            - `PENDING`: Not yet addressed by the user
+            - `SUBMITTED`: User has submitted a response via the conversation
+            - `APPROVED`: Manually approved
+            - `CANCELLED`: No longer requires action
+            - `REJECTED`: Manually rejected
+            - `WAITING_FOR_REVIEW`: Submission received and queued for review
+            - `AUTO_APPROVED`: Automatically approved by evaluation
+            - `AUTO_REJECTED`: Automatically rejected by evaluation
+            - `SKIPPED_BY_USER`: The user skipped this document.
           example: "PENDING"
         all_data_submitted:
           type: array
@@ -622,14 +638,33 @@ components:
           format: uuid
           example: "550e8400-e29b-41d4-a716-446655440000"
         status:
+          description: |
+            - `CREATED`: bunq received the provision and is processing it. The sub_status shows the step.
+            - `ACTIVE`: The user exists and the credential token is ready. Create the user session now: the token expires 1 hour (sandbox) or 4 hours (production) after this.
+            - `CANCELLED`: The provision was cancelled before it became active.
+            - `FAILED`: bunq could not create the user. Create a new provision.
+            - `CLOSED`: You closed the provision. It cannot be used again.
+            - `TOKEN_RESET_REQUESTED`: You asked for a new credential token. Wait until the status is ACTIVE again.
           type: string
           enum: [CREATED, ACTIVE, CANCELLED, FAILED, CLOSED, TOKEN_RESET_REQUESTED]
           example: "CREATED"
         sub_status:
+          description: |
+            - `NONE`: No step is running.
+            - `PENDING_PROCESS_USER`: Step 1: bunq creates the user.
+            - `PENDING_PROCESS_RELATION_USER`: Step 2: bunq links the user to your company.
+            - `PENDING_PROCESS_OAUTH_REQUEST`: Step 3: bunq creates the API access that the user grants to you.
+            - `PENDING_PROCESS_USER_ONBOARDING`: Step 4: bunq creates the onboarding of the user.
+            - `PENDING_PROCESS_CLOSURE`: bunq is closing the provision after your close request.
+            - `PENDING_PROCESS_TOKEN_RESET`: bunq is creating a new credential token after your reset request.
           type: string
           enum: [NONE, PENDING_PROCESS_USER, PENDING_PROCESS_RELATION_USER, PENDING_PROCESS_OAUTH_REQUEST, PENDING_PROCESS_USER_ONBOARDING, PENDING_PROCESS_CLOSURE, PENDING_PROCESS_TOKEN_RESET]
           example: "PENDING_PROCESS_USER"
         action_required:
+          description: |
+            - `NONE`: No action is open.
+            - `USER`: You need to provide extra information for the requested product.
+            - `SYSTEM`: Wait: bunq is processing the product.
           type: string
           enum: [NONE, USER, SYSTEM]
           example: "SYSTEM"
@@ -659,6 +694,11 @@ components:
           type: string
           example: "VERIFIED"
         action_required:
+          description: |
+            - `NONE`: No action is open.
+            - `USER`: The user or you must provide information. Read the onboarding for the open steps.
+            - `SYSTEM`: bunq is processing or reviewing. Wait.
+            - `BLOCKED`: The onboarding waits for the verification of another user, for example a director.
           type: string
           enum: [NONE, USER, SYSTEM, BLOCKED]
           example: "SYSTEM"
@@ -722,10 +762,26 @@ components:
           type: string
           example: "Groceries card"
         status:
+          description: |
+            - `ACTIVE`: The card can be used.
+            - `DEACTIVATED`: The card is switched off. It can be switched on again.
+            - `LOST`: The card is reported lost and cannot be used again.
+            - `STOLEN`: The card is reported stolen and cannot be used again.
+            - `CANCELLED`: The card is cancelled and cannot be used again.
+            - `BLOCKED_PIN_TRIES_EXCEEDED`: Blocked after too many wrong PIN entries.
+            - `EXPIRED`: The card passed its expiry date.
+            - `FROZEN`: The card is frozen, for example because the user is frozen.
+            - `BLOCKED_CREDIT_LINE_REPAYMENT_OVERDUE`: A credit card blocked because a repayment is overdue.
           type: string
           enum: [ACTIVE, DEACTIVATED, LOST, STOLEN, CANCELLED, BLOCKED_PIN_TRIES_EXCEEDED, EXPIRED, FROZEN, BLOCKED_CREDIT_LINE_REPAYMENT_OVERDUE]
           example: "ACTIVE"
         sub_status:
+          description: |
+            - `NONE`: No extra state.
+            - `REPLACED`: A new card replaces this card.
+            - `PIN_NOT_SET_AFTER_ACTIVATION`: The card is active, but the user has not set a PIN yet.
+            - `PIN_SET_BEFORE_PRODUCTION`: The PIN was set when the card was ordered, before production.
+            - `MASTERCARD_FRAUD_PREVENTION`: bunq changed the card state for fraud prevention.
           enum: [NONE, REPLACED, PIN_NOT_SET_AFTER_ACTIVATION, PIN_SET_BEFORE_PRODUCTION, MASTERCARD_FRAUD_PREVENTION]
           type: string
           example: "NONE"
@@ -933,6 +989,11 @@ components:
             The status of the device:
             - `ACTIVE`: The device is registered and its calls are accepted.
             - `OBSOLETE`: The device is deactivated. bunq refuses its calls. It stays readable.
+
+            - `ACTIVE`: The device can sign requests and receive encrypted responses.
+            - `BLOCKED`: bunq blocked the device.
+            - `NEEDS_CONFIRMATION`: Not used for partner devices.
+            - `OBSOLETE`: You deactivated the device. bunq refuses its calls.
           example: "ACTIVE"
     DeviceAnonymousPublicUuid:
       type: object
@@ -969,6 +1030,15 @@ components:
           nullable: true
           example: "Groceries"
         status:
+          description: |
+            - `CREATED`: A 3DS challenge waits for the user's decision. Accept or reject it.
+            - `ACCEPTED_PENDING_RESPONSE`: Accepted. bunq is sending the answer to the card network.
+            - `ACCEPTED`: Final: accepted and confirmed to the card network.
+            - `REJECTED_PENDING_RESPONSE`: Rejected. bunq is sending the answer to the card network.
+            - `REJECTED`: Final: rejected and confirmed to the card network.
+            - `EXPIRED_PENDING_RESPONSE`: Nobody answered in time. bunq is sending the expiry to the card network.
+            - `EXPIRED`: Final: nobody answered in time.
+            - `FAILED`: Final: bunq could not complete the challenge.
           type: string
           enum: [CREATED, ACCEPTED_PENDING_RESPONSE, ACCEPTED, REJECTED_PENDING_RESPONSE, REJECTED, EXPIRED_PENDING_RESPONSE, EXPIRED, FAILED]
           example: "PENDING"
@@ -1033,6 +1103,13 @@ components:
           enum: [ACTIVE, BLOCKED, CANCELLED, PENDING_REOPEN, PENDING_ACCEPTANCE, PENDING_CLOSURE, FROZEN]
           example: "ACTIVE"
         sub_status:
+          description: |
+            - `NONE`: No restriction.
+            - `ONLY_ACCEPTING_INCOMING`: Blocked for outgoing money. Incoming payments still arrive.
+            - `COMPLETELY`: Blocked for incoming and outgoing money.
+            - `REDEMPTION_INVOLUNTARY`: Cancelled by bunq.
+            - `REDEMPTION_VOLUNTARY`: Cancelled on request of the user or of you.
+            - `PERMANENT`: Blocked by bunq without an end date.
           type: string
           enum: [NONE, ONLY_ACCEPTING_INCOMING, COMPLETELY, REDEMPTION_INVOLUNTARY, REDEMPTION_VOLUNTARY, PERMANENT]
           example: "NONE"
@@ -1112,6 +1189,13 @@ components:
           enum: [ACTIVE, BLOCKED, CANCELLED, PENDING_REOPEN, PENDING_ACCEPTANCE, PENDING_CLOSURE, FROZEN]
           example: "ACTIVE"
         sub_status:
+          description: |
+            - `NONE`: No restriction.
+            - `ONLY_ACCEPTING_INCOMING`: Blocked for outgoing money. Incoming payments still arrive.
+            - `COMPLETELY`: Blocked for incoming and outgoing money.
+            - `REDEMPTION_INVOLUNTARY`: Cancelled by bunq.
+            - `REDEMPTION_VOLUNTARY`: Cancelled on request of the user or of you.
+            - `PERMANENT`: Blocked by bunq without an end date.
           type: string
           enum: [NONE, ONLY_ACCEPTING_INCOMING, COMPLETELY, REDEMPTION_INVOLUNTARY, REDEMPTION_VOLUNTARY, PERMANENT]
           example: "NONE"
