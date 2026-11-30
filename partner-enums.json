@@ -7,8 +7,7 @@
       "field": "status",
       "values": [
         {
-          "value": "ACTIVE",
-          "description": "Client is active and operational"
+          "value": "ACTIVE"
         },
         {
           "value": "BLOCKED"
@@ -17,8 +16,7 @@
           "value": "NEEDS_CONFIRMATION"
         },
         {
-          "value": "OBSOLETE",
-          "description": "The device is deactivated. bunq refuses its calls. It stays readable."
+          "value": "OBSOLETE"
         }
       ]
     },
@@ -73,19 +71,16 @@
       "field": "oauth_request.status",
       "values": [
         {
-          "value": "PENDING",
-          "description": "Not yet addressed by the user"
+          "value": "PENDING"
         },
         {
           "value": "ACCEPTED"
         },
         {
-          "value": "REJECTED",
-          "description": "Manually rejected"
+          "value": "REJECTED"
         },
         {
-          "value": "CANCELLED",
-          "description": "The provision was cancelled before it became active."
+          "value": "CANCELLED"
         },
         {
           "value": "EXPIRED"
@@ -261,8 +256,7 @@
       "field": "order_status",
       "values": [
         {
-          "value": "NEW_CARD_REQUEST_RECEIVED",
-          "description": "Physical card will be delivered by post"
+          "value": "NEW_CARD_REQUEST_RECEIVED"
         },
         {
           "value": "CARD_REQUEST_PENDING"
@@ -289,8 +283,7 @@
           "value": "CARD_UPDATE_ACCEPTED"
         },
         {
-          "value": "VIRTUAL_DELIVERY",
-          "description": "Virtual card for immediate online use"
+          "value": "VIRTUAL_DELIVERY"
         },
         {
           "value": "NEW_CARD_REQUEST_PENDING_USER_APPROVAL"
@@ -358,8 +351,7 @@
           "value": "MAESTRO"
         },
         {
-          "value": "MASTERCARD",
-          "description": "Mastercard debit card"
+          "value": "MASTERCARD"
         },
         {
           "value": "MAESTRO_MOBILE_NFC"
@@ -381,8 +373,7 @@
       "field": "order_status",
       "values": [
         {
-          "value": "NEW_CARD_REQUEST_RECEIVED",
-          "description": "Physical card will be delivered by post"
+          "value": "NEW_CARD_REQUEST_RECEIVED"
         },
         {
           "value": "CARD_REQUEST_PENDING"
@@ -409,8 +400,7 @@
           "value": "CARD_UPDATE_ACCEPTED"
         },
         {
-          "value": "VIRTUAL_DELIVERY",
-          "description": "Virtual card for immediate online use"
+          "value": "VIRTUAL_DELIVERY"
         },
         {
           "value": "NEW_CARD_REQUEST_PENDING_USER_APPROVAL"
@@ -478,8 +468,7 @@
           "value": "MAESTRO"
         },
         {
-          "value": "MASTERCARD",
-          "description": "Mastercard debit card"
+          "value": "MASTERCARD"
         },
         {
           "value": "MAESTRO_MOBILE_NFC"
@@ -501,8 +490,7 @@
       "field": "order_status",
       "values": [
         {
-          "value": "NEW_CARD_REQUEST_RECEIVED",
-          "description": "Physical card will be delivered by post"
+          "value": "NEW_CARD_REQUEST_RECEIVED"
         },
         {
           "value": "CARD_REQUEST_PENDING"
@@ -529,8 +517,7 @@
           "value": "CARD_UPDATE_ACCEPTED"
         },
         {
-          "value": "VIRTUAL_DELIVERY",
-          "description": "Virtual card for immediate online use"
+          "value": "VIRTUAL_DELIVERY"
         },
         {
           "value": "NEW_CARD_REQUEST_PENDING_USER_APPROVAL"
@@ -681,8 +668,7 @@
           "value": "MAESTRO"
         },
         {
-          "value": "MASTERCARD",
-          "description": "Mastercard debit card"
+          "value": "MASTERCARD"
         },
         {
           "value": "MAESTRO_MOBILE_NFC"
@@ -890,8 +876,7 @@
       "field": "service",
       "values": [
         {
-          "value": "CURRENCY_CLOUD",
-          "description": "Currency Cloud service for multi-currency accounts"
+          "value": "CURRENCY_CLOUD"
         },
         {
           "value": "AIIA"
@@ -1099,8 +1084,7 @@
       "field": "service",
       "values": [
         {
-          "value": "CURRENCY_CLOUD",
-          "description": "Currency Cloud service for multi-currency accounts"
+          "value": "CURRENCY_CLOUD"
         },
         {
           "value": "AIIA"
@@ -1113,8 +1097,7 @@
       "field": "service",
       "values": [
         {
-          "value": "CURRENCY_CLOUD",
-          "description": "Currency Cloud service for multi-currency accounts"
+          "value": "CURRENCY_CLOUD"
         },
         {
           "value": "AIIA"
@@ -1463,12 +1446,10 @@
       "field": "status",
       "values": [
         {
-          "value": "ACTIVE",
-          "description": "Client is active and operational"
+          "value": "ACTIVE"
         },
         {
-          "value": "CANCELLED",
-          "description": "No longer requires action"
+          "value": "CANCELLED"
         }
       ]
     },
@@ -1483,7 +1464,7 @@
         },
         {
           "value": "CANCELLED",
-          "description": "No longer requires action"
+          "description": "Client has been cancelled"
         }
       ]
     },
@@ -1599,8 +1580,7 @@
       "field": "user_status_desired",
       "values": [
         {
-          "value": "ACTIVE",
-          "description": "Client is active and operational"
+          "value": "ACTIVE"
         },
         {
           "value": "BLOCKED"
@@ -1664,8 +1644,7 @@
       "field": "user_status_desired",
       "values": [
         {
-          "value": "ACTIVE",
-          "description": "Client is active and operational"
+          "value": "ACTIVE"
         },
         {
           "value": "BLOCKED"

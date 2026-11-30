@@ -54,7 +54,9 @@ test("a large reply is complete when the client closes its input at once", () =>
 test("the enum reference lists the onboarding values and keeps private catalogues out", () => {
   const text = readResource("bunq://reference/enums").text;
 
-  assert.match(text, /`action_required`: `NONE`, `USER`, `SYSTEM`, `BLOCKED`/);
+  assert.match(text, /`action_required`: `NONE` \([^)]*\), `USER` \([^)]*\), `SYSTEM` \([^)]*\), `BLOCKED` \(The onboarding waits for the verification of another user/);
+  assert.doesNotMatch(text, /`oauth_request\.status`:[^\n]*provision/);
+  assert.doesNotMatch(text, /## \/device-server\n\n[^\n]*Client is active/);
   for (const forbidden of [/GINMON/, /KRAKEN/, /HYROX/, /COMPLIANCE_TRANSACTION_FILTER/, /PAYMENT_INVESTIGATION/]) {
     assert.doesNotMatch(text, forbidden);
   }
