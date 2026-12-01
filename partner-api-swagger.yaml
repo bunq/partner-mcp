@@ -4759,6 +4759,55 @@ paths:
 
         To move money from a provisioned user to your own bunq account without the device
         signature, use **Create Internal Transfer to Your Account** (`partner-transfer-internal`).
+      x-codeSamples:
+      - lang: HTTP
+        label: HTTP
+        source: |
+          POST /user/{userId}/monetary-account/{accountId}/payment HTTP/1.1
+          Host: partner-api.sandbox.bunq.com
+          X-Bunq-Client-Authentication: <session token>
+          X-Bunq-Client-Signature: <request signature>
+          X-Bunq-Device-Uuid: <public_uuid of the device of the user>
+          X-Bunq-Device-Timestamp: <Unix seconds>
+          X-Bunq-Device-Signature: <device signature>
+          Content-Type: application/json
+
+          {
+            "amount": {
+              "value": "25.00",
+              "currency": "EUR"
+            },
+            "counterparty_alias": {
+              "type": "IBAN",
+              "value": "DE89370400440532013000",
+              "name": "John Doe"
+            },
+            "description": "Invoice payment INV-2024-001",
+            "merchant_reference": "ORDER-123456"
+          }
+      - lang: cURL
+        label: cURL
+        source: |
+          curl -X POST "https://partner-api.sandbox.bunq.com/user/{userId}/monetary-account/{accountId}/payment" \
+            -H "X-Bunq-Client-Authentication: <session token>" \
+            -H "X-Bunq-Client-Signature: <request signature>" \
+            -H "X-Bunq-Device-Uuid: <public_uuid of the device of the user>" \
+            -H "X-Bunq-Device-Timestamp: <Unix seconds>" \
+            -H "X-Bunq-Device-Signature: <device signature>" \
+            -H "Content-Type: application/json" \
+            --data '{
+            "amount": {
+              "value": "25.00",
+              "currency": "EUR"
+            },
+            "counterparty_alias": {
+              "type": "IBAN",
+              "value": "DE89370400440532013000",
+              "name": "John Doe"
+            },
+            "description": "Invoice payment INV-2024-001",
+            "merchant_reference": "ORDER-123456"
+          }'
       security:
       - SessionAuth: []
       - ClientSignature: []
