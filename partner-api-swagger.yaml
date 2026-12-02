@@ -4739,7 +4739,7 @@ paths:
         - For a provisioned user without the device signature, only payments to your own accounts are allowed (see below)
         - For Partners with PSD2 access, external transfers to any IBAN are allowed
         - Description limited to 140 characters
-        - Optional merchant reference for tracking
+        - Optional merchant reference for tracking (maximum 9000 characters, unique per account pair)
 
         **Device signature of the user:**
         When you pay for a provisioned user to anyone other than your own account, the user's
@@ -4890,9 +4890,9 @@ paths:
                   maxLength: 140
                 merchant_reference:
                   type: string
-                  description: Optional merchant-specific reference for tracking
+                  description: Optional merchant-specific reference for tracking. Maximum 9000 characters. The value must be unique for each pair of source and counterparty monetary account. A value that is already used for the same pair fails with a 400.
                   example: "ORDER-123456"
-                  maxLength: 35
+                  maxLength: 9000
             example:
               amount:
                 value: "25.00"
@@ -5371,8 +5371,9 @@ paths:
                   example: "Monthly fee"
                 merchant_reference:
                   type: string
-                  description: Optional merchant-specific reference for tracking
+                  description: Optional merchant-specific reference for tracking. Maximum 9000 characters. The value must be unique for each pair of source and counterparty monetary account. A value that is already used for the same pair fails with a 400.
                   example: "ORDER-123456"
+                  maxLength: 9000
             example:
               amount:
                 value: "10.00"
