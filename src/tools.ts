@@ -940,7 +940,7 @@ export const TOOLS = [
         counterparty_name: { type: "string", description: "Recipient name." },
         merchant_reference: {
           type: "string",
-          description: "Optional merchant reference for tracking (max 35 chars).",
+          description: "Optional merchant reference for tracking (max 9000 chars, unique per account pair).",
         },
         idempotency_key: {
           type: "string",
@@ -999,7 +999,7 @@ export const TOOLS = [
         counterparty_name: { type: "string", description: "Name of the account holder." },
         merchant_reference: {
           type: "string",
-          description: "Optional merchant reference for tracking.",
+          description: "Optional merchant reference for tracking (max 9000 chars, unique per account pair).",
         },
         idempotency_key: {
           type: "string",
