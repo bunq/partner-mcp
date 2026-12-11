@@ -23,6 +23,12 @@ const SWAGGER_OPERATION_NOT_A_TOOL = new Set([
   "POST /session-server",
 ]);
 
+/**
+ * Marks a swagger operation that bunq does not serve to partners yet. The docs show it, but the MCP
+ * gets its tool only when the endpoint is live, so it needs no tool.
+ */
+const EXTENSION_IN_DEVELOPMENT = "x-bunq-in-development";
+
 /** Custom tools and the swagger operation each one calls. */
 const TOOL_CUSTOM_OPERATION: Record<string, string | null> = {
   get_partner_guide: null,
@@ -40,6 +46,7 @@ const KNOWN_GAP_TOOL = new Set<string>([]);
 const KNOWN_GAP_SWAGGER = new Set<string>([]);
 
 interface SwaggerOperation {
+  [EXTENSION_IN_DEVELOPMENT]?: boolean;
   parameters?: Array<{ name?: string; in?: string }>;
   requestBody?: { content?: Record<string, { schema?: { properties?: Record<string, unknown> } }> };
 }
@@ -106,9 +113,10 @@ test("every tool operation is documented in the swagger", () => {
   assert.deepEqual(allMissing, [], "add these paths to partner-api-swagger.yaml");
 });
 
-test("every swagger operation is a tool, part of the auth handshake, or a known gap", () => {
+test("every swagger operation is a tool, part of the auth handshake, in development, or a known gap", () => {
   const allTool = readToolOperations();
-  const allMissing = [...readSwaggerOperations().keys()].filter(
+  const allLive = [...readSwaggerOperations()].filter(([, operation]) => operation[EXTENSION_IN_DEVELOPMENT] !== true).map(([op]) => op);
+  const allMissing = allLive.filter(
     (op) => allTool.has(op) === false && SWAGGER_OPERATION_NOT_A_TOOL.has(op) === false && KNOWN_GAP_TOOL.has(op) === false
   );
 

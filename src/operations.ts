@@ -3,7 +3,7 @@
 // session from the scope, and sends the body that `body` builds.
 //
 // Scopes:
-//   partner — the partner's own session (provisions, OAuth).
+//   partner — the partner's own session (provisions).
 //   user    — the session of the user in {user_id}: the provisioned user's own session
 //             from create_user_session, or the partner session for the partner's own id.
 
@@ -62,17 +62,6 @@ function card(args: Args): Record<string, unknown> {
 // ─── Table ────────────────────────────────────────────────────────────────────
 
 export const OPERATIONS: Record<string, Operation> = {
-  // OAuth (the partner's own user)
-  create_oauth_client: { method: "POST", path: "/user/{partner_user_id}/oauth-client", scope: "partner", body: () => ({}) },
-  list_oauth_clients: { method: "GET", path: "/user/{partner_user_id}/oauth-client", scope: "partner" },
-  get_oauth_client: { method: "GET", path: "/user/{partner_user_id}/oauth-client/{oauth_client_id}", scope: "partner" },
-  register_oauth_callback_url: {
-    method: "POST",
-    path: "/user/{partner_user_id}/oauth-client/{oauth_client_id}/callback-url",
-    scope: "partner",
-    body: (a) => ({ url: str(a.url) }),
-  },
-
   // Provisions
   create_provision: {
     method: "POST",
@@ -318,12 +307,6 @@ export const OPERATIONS: Record<string, Operation> = {
     body: (a) => pick(a, ["all_attachment_id", "answer"]),
   },
   // Added coverage
-  update_oauth_client: {
-    method: "PUT",
-    path: "/user/{partner_user_id}/oauth-client/{oauth_client_id}",
-    scope: "partner",
-    body: (a) => pick(a, ["status"]),
-  },
   create_audit_transaction: {
     method: "POST",
     path: "/partner-audit-transaction",

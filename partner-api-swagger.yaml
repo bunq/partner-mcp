@@ -40,8 +40,6 @@ servers:
 tags:
 - name: Authentication
   description: Installation, device registration, and session management
-- name: OAuth Management
-  description: OAuth client creation and management
 - name: Partner Services
   description: Partner-specific account provisioning services
 - name: User Management
@@ -174,60 +172,6 @@ components:
         value:
           type: string
           example: "user@example.com"
-    OauthCallbackUrl:
-      type: object
-      properties:
-        url:
-          type: string
-          format: uri
-          example: "https://example.com/callback"
-    OauthRequest:
-      type: object
-      properties:
-        uuid:
-          type: string
-          format: uuid
-          example: "00000000-0000-0000-0000-000000000000"
-        created:
-          type: string
-          example: "2026-01-01 12:00:00.000000"
-        updated:
-          type: string
-          example: "2026-01-01 12:00:00.000000"
-        oauth_client_id:
-          type: integer
-          description: The ID of the OAuth client that asks for the access.
-          example: 2
-        oauth_client_display_name:
-          type:
-          - string
-          - 'null'
-          description: The display name of the OAuth client.
-        response_type:
-          type: string
-          example: "code"
-        callback_url:
-          type: string
-          example: "https://www.bunq.com/"
-        status:
-          enum: [PENDING, ACCEPTED, REJECTED, CANCELLED, EXPIRED]
-          type: string
-          example: "ACCEPTED"
-        state:
-          type:
-          - string
-          - 'null'
-        authorization_code:
-          type: string
-          example: "<authorization-code>"
-        user_alias_created:
-          $ref: '#/components/schemas/UserLabel'
-        redirect_url:
-          type: string
-          example: "https://www.bunq.com/?code=<authorization-code>"
-        type:
-          type: string
-          example: "BUNQ"
     UserCredential:
       type: object
       properties:
@@ -262,6 +206,71 @@ components:
           - object
           - 'null'
           description: When the status is ACTIVE, the device that can use the credential.
+    IdentityVerificationResult:
+      type: object
+      description: The result of the identity verification of a user. Null on the session until bunq processed the session.
+      properties:
+        id:
+          type: integer
+          example: 3
+        created:
+          type: string
+          example: "2026-01-01 12:00:00.000000"
+        updated:
+          type: string
+          example: "2026-01-01 12:00:00.000000"
+        user_id:
+          type: integer
+          description: The ID of the user that this result refers to.
+          example: 1
+        purpose:
+          type: string
+          description: The purpose of the identity check.
+          enum: [VERIFICATION, REACTIVATION, GINMON_ONBOARDING, GINMON_ONBOARDING_GERMANY, KRAKEN_ONBOARDING, DOCUMENT_RENEWAL, DOCUMENT_SIGNATURE, WATCHLIST, DOCUMENT_PASSPORT, DOCUMENT_VERIFICATION_MINOR, VERIFICATION_AES, DOCUMENT_SIGNATURE_AES, DOCUMENT_LEGAL_NAME_CHANGE, IDENTIFICATION_DOCUMENT_EXPIRY_RENEWAL, UBO_IDENTIFICATION, IDENTIFICATION_DOCUMENT_NFC, CURRENCY_CLOUD_ONBOARDING, UBO_IDENTIFICATION_AES, OFFBOARDING_APPEAL]
+          example: "VERIFICATION"
+        provider:
+          type: string
+          description: The provider of the identity check.
+          enum: [ONFIDO, IDNOW, INCODE]
+          example: "INCODE"
+        result:
+          type: string
+          description: The result of the identity check. APPROVED_MANUAL and DENIED_MANUAL are set after a manual review.
+          enum: [APPROVED, MANUAL_REVIEW, DENIED, FAILED, APPROVED_MANUAL, DENIED_MANUAL]
+          example: "APPROVED"
+        identity_verification_session_id:
+          type: integer
+          description: The ID of the identity verification session.
+          example: 2
+        all_attachment:
+          type: array
+          description: The attachments of the identity verification, for example the document photos.
+          items:
+            type: object
+            properties:
+              AttachmentUser:
+                type: object
+                properties:
+                  id: {type: integer, example: 4}
+                  created: {type: string, example: "2026-01-01 12:00:00.000000"}
+                  updated: {type: string, example: "2026-01-01 12:00:00.000000"}
+                  attachment:
+                    type: object
+                    properties:
+                      description: {type: string, description: The description of the attachment.}
+                      content_type: {type: string, example: "image/jpeg"}
+                      urls:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            type: {type: string, example: "ORIGINAL"}
+                            url: {type: string, description: The URL where the attachment can be downloaded.}
+        all_fail_reason:
+          type: array
+          description: The reasons why the identity verification failed. Empty when the result is APPROVED.
+          items:
+            type: string
     Pagination:
       type: object
       properties:
@@ -690,33 +699,6 @@ components:
           enum: [ACTIVE, BLOCKED, NEEDS_CONFIRMATION, OBSOLETE]
           example: "ACTIVE"
 
-    OauthClient:
-      type: object
-      properties:
-        id:
-          type: integer
-          example: 123
-        status:
-          type: string
-          enum: [ACTIVE, CANCELLED]
-          example: "ACTIVE"
-          description: |
-            OAuth client status:
-            - `ACTIVE`: Client is active and operational
-            - `CANCELLED`: Client has been cancelled
-        display_name:
-          type: string
-          example: "My OAuth App"
-        client_id:
-          type: string
-          example: "oauth-client-123"
-        secret:
-          type: string
-          example: "oauth-secret-456"
-        callback_url:
-          type: array
-          items:
-            $ref: '#/components/schemas/OauthCallbackUrl'
     PartnerUserProvision:
       type: object
       properties:
@@ -751,7 +733,7 @@ components:
             - `NONE`: No step is open. Set after a token reset, after a close, and when the user becomes active.
             - `PENDING_PROCESS_USER`: Step 1: bunq creates the user.
             - `PENDING_PROCESS_RELATION_USER`: Step 2: bunq links the user to your company.
-            - `PENDING_PROCESS_OAUTH_REQUEST`: Step 3: bunq creates the API access that the user grants to you, and the credential. A company skips this step.
+            - `PENDING_PROCESS_OAUTH_REQUEST`: bunq finishes the internal access setup. You do not need to act.
             - `PENDING_PROCESS_USER_ONBOARDING`: Step 4: the status is ACTIVE. You must complete the onboarding of the user.
             - `PENDING_PROCESS_CLOSURE`: bunq is closing the provision after your close request.
             - `PENDING_PROCESS_TOKEN_RESET`: bunq is creating a new credential token after your reset request.
@@ -776,11 +758,6 @@ components:
           description: The label of the provisioned user. Null until bunq created the user.
           anyOf:
           - $ref: '#/components/schemas/UserLabel'
-          - type: 'null'
-        oauth_request:
-          description: The OAuth request from the user to you. Null until bunq created it. Always null for a company (PARTNER_USER_COMPANY).
-          anyOf:
-          - $ref: '#/components/schemas/OauthRequest'
           - type: 'null'
         credential:
           description: The credential of the user API key. Null until bunq created it, and null again while a token reset runs. Always null for a company (PARTNER_USER_COMPANY).
@@ -1067,6 +1044,36 @@ components:
                 type:
                   type: string
                   example: "STATIC"
+    CardGeneratedCvc2:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 42
+        created:
+          type: string
+          format: date-time
+          example: "2015-06-13 23:19:16.215235"
+        updated:
+          type: string
+          format: date-time
+          example: "2016-06-30 09:12:31.981573"
+        type:
+          type: string
+          enum: [STATIC, GENERATED]
+          example: "STATIC"
+        cvc2:
+          type: string
+          example: "123"
+        status:
+          type: string
+          enum: [AVAILABLE, USED, EXPIRED, BLOCKED]
+          example: "AVAILABLE"
+        expiry_time:
+          type:
+          - string
+          - 'null'
+          example: "2016-06-30 09:12:31.981573"
     CardPrimaryAccountNumber:
       type: object
       properties:
@@ -1128,6 +1135,138 @@ components:
             -----BEGIN PUBLIC KEY-----
             ...
             -----END PUBLIC KEY-----
+    MasterCardAction:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 42
+        created:
+          type: string
+          format: date-time
+          example: "2015-06-13 23:19:16.215235"
+        updated:
+          type: string
+          format: date-time
+          example: "2015-06-30 09:12:31.981573"
+        monetary_account_id:
+          type: integer
+          example: 42
+        card_id:
+          type: integer
+          example: 15
+        amount_local:
+          type: object
+          properties:
+            value:
+              type: string
+              example: "-25.00"
+            currency:
+              type: string
+              example: "EUR"
+        amount_billing:
+          type: object
+          properties:
+            value:
+              type: string
+              example: "-25.00"
+            currency:
+              type: string
+              example: "EUR"
+        amount_original_local:
+          type: object
+          properties:
+            value:
+              type: string
+              example: "-25.00"
+            currency:
+              type: string
+              example: "EUR"
+        amount_original_billing:
+          type: object
+          properties:
+            value:
+              type: string
+              example: "-25.00"
+            currency:
+              type: string
+              example: "EUR"
+        decision:
+          type: string
+          description: Why the transaction was denied, if it was denied, or just ALLOWED.
+          example: "ALLOWED"
+        payment_status:
+          type: string
+          example: "PAYMENT_SUCCESSFUL"
+        decision_description:
+          type: string
+          description: Empty if allowed, otherwise a textual explanation of why it was denied.
+          example: ""
+        description:
+          type: string
+          example: "Groceries"
+        authorisation_status:
+          type: string
+          example: "AUTHORISED"
+        authorisation_type:
+          type: string
+          example: "PAYMENT"
+        pan_entry_mode_user:
+          type: string
+          description: "Can be ATM, ICC, MAGNETIC_STRIPE or E_COMMERCE."
+          example: "E_COMMERCE"
+        settlement_status:
+          type: string
+          example: "CLEARED"
+        clearing_status:
+          type: string
+          example: "FIRST_PRESENTMENT_COMPLETE"
+        city:
+          type: string
+          example: "Amsterdam"
+        alias:
+          type: object
+          description: The monetary account label of the account this action is created for.
+          properties:
+            iban:
+              type: string
+              example: "NL64BUNQ2106619111"
+            display_name:
+              type: string
+              example: "L. Coquille"
+        counterparty_alias:
+          type: object
+          description: The monetary account label of the counterparty.
+          properties:
+            display_name:
+              type: string
+              example: "Merchant Name"
+        label_card:
+          type: object
+          properties:
+            type:
+              type: string
+              example: "MASTERCARD"
+            second_line:
+              type: string
+              example: "Groceries"
+        merchant_id:
+          type: string
+          example: "687555537877464"
+        merchant_category_code:
+          type: string
+          example: "5411"
+        wallet_provider_id:
+          type: string
+          description: "420 = bunq Android app with Tap&Pay; 103 = Apple Pay."
+          example: "103"
+        applied_limit:
+          type: string
+          example: "CARD_LIMIT_PAYMENT"
+        additional_authentication_status:
+          type: string
+          description: The status of the additional authentication (3DS) performed by the user.
+          example: "APPROVED_BY_USER"
     MasterCardIdentityCheckChallengeRequest:
       type: object
       properties:
@@ -2120,255 +2259,6 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
-  /user/{userId}/oauth-client:
-    post:
-      tags:
-      - OAuth Management
-      summary: Create OAuth Client
-      description: Create a new OAuth client for third-party integrations
-      security:
-      - SessionAuth: []
-      - ClientSignature: []
-      parameters:
-      - name: userId
-        in: path
-        required: true
-        description: ID of your partner user (the UserCompany returned by session-server).
-        schema:
-          type: integer
-      - *id001
-      - *id002
-      - *id003
-      - *id004
-      - *id005
-      - *id006
-      - *id007
-      - *id008
-      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                status:
-                  type: string
-                  enum: [ACTIVE, CANCELLED]
-                  example: "ACTIVE"
-                  description: |
-                    OAuth client status:
-                    - `ACTIVE`: Client is active and can be used
-                    - `CANCELLED`: Client is disabled and cannot be used
-      responses:
-        '200':
-          description: OAuth client created successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  Response:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/IdObject'
-    get:
-      tags:
-      - OAuth Management
-      summary: List OAuth Clients
-      description: Get all your OAuth clients
-      security:
-      - SessionAuth: []
-      - ClientSignature: []
-      parameters:
-      - name: userId
-        in: path
-        required: true
-        description: ID of your partner user (the UserCompany returned by session-server).
-        schema:
-          type: integer
-      - *id001
-      - *id002
-      - *id003
-      - *id004
-      - *id005
-      - *id006
-      - *id007
-      - *id008
-      responses:
-        '200':
-          description: List of OAuth clients
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  Response:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        OauthClient:
-                          $ref: '#/components/schemas/OauthClient'
-                  Pagination:
-                    $ref: '#/components/schemas/Pagination'
-
-  /user/{userId}/oauth-client/{oauthClientId}:
-    get:
-      tags:
-      - OAuth Management
-      summary: Get OAuth Client Details
-      description: Get details of a specific OAuth client
-      security:
-      - SessionAuth: []
-      - ClientSignature: []
-      parameters:
-      - name: userId
-        in: path
-        required: true
-        description: ID of your partner user (the UserCompany returned by session-server).
-        schema:
-          type: integer
-      - name: oauthClientId
-        in: path
-        required: true
-        schema:
-          type: integer
-      - *id001
-      - *id002
-      - *id003
-      - *id004
-      - *id005
-      - *id006
-      - *id007
-      - *id008
-      responses:
-        '200':
-          description: OAuth client details
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  Response:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        OauthClient:
-                          $ref: '#/components/schemas/OauthClient'
-    put:
-      tags:
-      - OAuth Management
-      summary: Update OAuth Client
-      description: Update OAuth client status
-      security:
-      - SessionAuth: []
-      - ClientSignature: []
-      parameters:
-      - name: userId
-        in: path
-        required: true
-        description: ID of your partner user (the UserCompany returned by session-server).
-        schema:
-          type: integer
-      - name: oauthClientId
-        in: path
-        required: true
-        schema:
-          type: integer
-      - *id001
-      - *id002
-      - *id003
-      - *id004
-      - *id005
-      - *id006
-      - *id007
-      - *id008
-      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                status:
-                  type: string
-                  enum: [ACTIVE, CANCELLED]
-                  example: "CANCELLED"
-                  description: |
-                    OAuth client status:
-                    - `ACTIVE`: Activate the OAuth client
-                    - `CANCELLED`: Cancel the OAuth client
-      responses:
-        '200':
-          description: OAuth client updated successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  Response:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/IdObject'
-
-  /user/{userId}/oauth-client/{oauthClientId}/callback-url:
-    post:
-      tags:
-      - OAuth Management
-      summary: Register OAuth Callback URL
-      description: Register a callback URL for an OAuth client. The OAuth flow only redirects to a registered URL.
-      security:
-      - SessionAuth: []
-      - ClientSignature: []
-      parameters:
-      - name: userId
-        in: path
-        required: true
-        description: ID of your partner user (the UserCompany returned by session-server).
-        schema:
-          type: integer
-      - name: oauthClientId
-        in: path
-        required: true
-        schema:
-          type: integer
-      - *id001
-      - *id002
-      - *id003
-      - *id004
-      - *id005
-      - *id006
-      - *id007
-      - *id008
-      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [url]
-              properties:
-                url:
-                  type: string
-                  example: "https://www.example.com/oauth/callback"
-                  description: The callback URL.
-      responses:
-        '200':
-          description: Callback URL registered successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  Response:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/IdObject'
-
   /partner-user-provision:
     post:
       tags:
@@ -2504,7 +2394,6 @@ paths:
                         products:
                         - USER_VERIFIED
                         label_user: null
-                        oauth_request: null
                         credential: null
                 company:
                   summary: "Company: provision created"
@@ -2521,7 +2410,6 @@ paths:
                         products:
                         - USER_VERIFIED
                         label_user: null
-                        oauth_request: null
                         credential: null
               schema:
                 type: object
@@ -2640,7 +2528,6 @@ paths:
                         products:
                         - USER_VERIFIED
                         label_user: null
-                        oauth_request: null
                         credential: null
                 created_pending_process_relation_user:
                   summary: "CREATED / PENDING_PROCESS_RELATION_USER: bunq links the user to you"
@@ -2674,10 +2561,9 @@ paths:
                             style: NONE
                           public_nick_name: Jane
                           type: PERSON
-                        oauth_request: null
                         credential: null
                 created_pending_process_oauth_request:
-                  summary: "CREATED / PENDING_PROCESS_OAUTH_REQUEST: bunq creates the OAuth request and the credential"
+                  summary: "CREATED / PENDING_PROCESS_OAUTH_REQUEST: bunq finishes the internal access setup"
                   value:
                     Response:
                     - PartnerUserProvision:
@@ -2708,7 +2594,6 @@ paths:
                             style: NONE
                           public_nick_name: Jane
                           type: PERSON
-                        oauth_request: null
                         credential: null
                 active_pending_process_user_onboarding:
                   summary: "ACTIVE / PENDING_PROCESS_USER_ONBOARDING: the credential token is ready, complete the onboarding"
@@ -2742,37 +2627,6 @@ paths:
                             style: NONE
                           public_nick_name: Jane
                           type: PERSON
-                        oauth_request:
-                          uuid: "00000000-0000-0000-0000-000000000000"
-                          created: "2026-01-01 12:00:00.000000"
-                          updated: "2026-01-01 12:00:00.000000"
-                          oauth_client_id: 2
-                          oauth_client_display_name: null
-                          response_type: code
-                          callback_url: "https://www.bunq.com/"
-                          status: ACCEPTED
-                          state: null
-                          authorization_code: "<authorization-code>"
-                          user_alias_created:
-                            uuid: "00000000-0000-0000-0000-000000000000"
-                            display_name: Jane Doe
-                            country: "000"
-                            avatar:
-                              uuid: "00000000-0000-0000-0000-000000000000"
-                              image:
-                              - attachment_public_uuid: "00000000-0000-0000-0000-000000000000"
-                                height: 126
-                                width: 200
-                                content_type: "image/jpeg"
-                                urls:
-                                - type: ORIGINAL
-                                  url: "<avatar-url>"
-                              anchor_uuid: "00000000-0000-0000-0000-000000000000"
-                              style: NONE
-                            public_nick_name: Jane
-                            type: COMPANY
-                          redirect_url: "https://www.bunq.com/?code=<authorization-code>"
-                          type: BUNQ
                         credential:
                           id: 3
                           created: "2026-01-01 12:00:00.000000"
@@ -2782,7 +2636,7 @@ paths:
                           token_value: "<credential-token>"
                           permitted_device: null
                 company_active_pending_process_user_onboarding:
-                  summary: "Company: ACTIVE / PENDING_PROCESS_USER_ONBOARDING, without OAuth request or credential"
+                  summary: "Company: ACTIVE / PENDING_PROCESS_USER_ONBOARDING, without credential"
                   value:
                     Response:
                     - PartnerUserProvision:
@@ -2813,7 +2667,6 @@ paths:
                             style: NONE
                           public_nick_name: Jane
                           type: COMPANY
-                        oauth_request: null
                         credential: null
                 token_reset_requested:
                   summary: "TOKEN_RESET_REQUESTED / PENDING_PROCESS_TOKEN_RESET: the old credential is removed"
@@ -2847,37 +2700,6 @@ paths:
                             style: NONE
                           public_nick_name: Jane
                           type: PERSON
-                        oauth_request:
-                          uuid: "00000000-0000-0000-0000-000000000000"
-                          created: "2026-01-01 12:00:00.000000"
-                          updated: "2026-01-01 12:00:00.000000"
-                          oauth_client_id: 2
-                          oauth_client_display_name: null
-                          response_type: code
-                          callback_url: "https://www.bunq.com/"
-                          status: ACCEPTED
-                          state: null
-                          authorization_code: "<authorization-code>"
-                          user_alias_created:
-                            uuid: "00000000-0000-0000-0000-000000000000"
-                            display_name: Jane Doe
-                            country: "000"
-                            avatar:
-                              uuid: "00000000-0000-0000-0000-000000000000"
-                              image:
-                              - attachment_public_uuid: "00000000-0000-0000-0000-000000000000"
-                                height: 126
-                                width: 200
-                                content_type: "image/jpeg"
-                                urls:
-                                - type: ORIGINAL
-                                  url: "<avatar-url>"
-                              anchor_uuid: "00000000-0000-0000-0000-000000000000"
-                              style: NONE
-                            public_nick_name: Jane
-                            type: COMPANY
-                          redirect_url: "https://www.bunq.com/?code=<authorization-code>"
-                          type: BUNQ
                         credential: null
                 token_reset_done:
                   summary: "ACTIVE / NONE after a token reset: the new credential token is ready"
@@ -2911,37 +2733,6 @@ paths:
                             style: NONE
                           public_nick_name: Jane
                           type: PERSON
-                        oauth_request:
-                          uuid: "00000000-0000-0000-0000-000000000000"
-                          created: "2026-01-01 12:00:00.000000"
-                          updated: "2026-01-01 12:00:00.000000"
-                          oauth_client_id: 2
-                          oauth_client_display_name: null
-                          response_type: code
-                          callback_url: "https://www.bunq.com/"
-                          status: ACCEPTED
-                          state: null
-                          authorization_code: "<authorization-code>"
-                          user_alias_created:
-                            uuid: "00000000-0000-0000-0000-000000000000"
-                            display_name: Jane Doe
-                            country: "000"
-                            avatar:
-                              uuid: "00000000-0000-0000-0000-000000000000"
-                              image:
-                              - attachment_public_uuid: "00000000-0000-0000-0000-000000000000"
-                                height: 126
-                                width: 200
-                                content_type: "image/jpeg"
-                                urls:
-                                - type: ORIGINAL
-                                  url: "<avatar-url>"
-                              anchor_uuid: "00000000-0000-0000-0000-000000000000"
-                              style: NONE
-                            public_nick_name: Jane
-                            type: COMPANY
-                          redirect_url: "https://www.bunq.com/?code=<authorization-code>"
-                          type: BUNQ
                         credential:
                           id: 3
                           created: "2026-01-01 12:00:00.000000"
@@ -4303,7 +4094,10 @@ paths:
                             token: {type: string, description: Incode session token for the SDK.}
                             url_api: {type: string, example: "https://demo-api.incodesmile.com/0/"}
                             should_record_session: {type: boolean, example: true}
-                            result: {type: [string, 'null']}
+                            result:
+                              anyOf:
+                              - $ref: '#/components/schemas/IdentityVerificationResult'
+                              - type: 'null'
         '400':
           description: Bad request
           content:
@@ -4365,6 +4159,43 @@ paths:
                         url_api: "https://demo-api.incodesmile.com/0/"
                         should_record_session: true
                         result: null
+                processed:
+                  summary: "Session in status PROCESSED, with the identity verification result"
+                  value:
+                    Response:
+                    - IdentityVerificationSessionIncode:
+                        id: 2
+                        created: "2026-01-01 12:00:00.000000"
+                        updated: "2026-01-01 12:00:00.000000"
+                        purpose: VERIFICATION
+                        applicant_identifier_external: null
+                        session_identifier_external: "00000000-0000-0000-0000-000000000000"
+                        country: NL
+                        status: PROCESSED
+                        token: "<token>"
+                        url_api: "https://demo-api.incodesmile.com/0/"
+                        should_record_session: true
+                        result:
+                          id: 3
+                          created: "2026-01-01 12:00:00.000000"
+                          updated: "2026-01-01 12:00:00.000000"
+                          user_id: 1
+                          purpose: VERIFICATION
+                          provider: INCODE
+                          result: APPROVED
+                          identity_verification_session_id: 2
+                          all_attachment:
+                          - AttachmentUser:
+                              id: 4
+                              created: "2026-01-01 12:00:00.000000"
+                              updated: "2026-01-01 12:00:00.000000"
+                              attachment:
+                                description: "Front of the identity document"
+                                content_type: "image/jpeg"
+                                urls:
+                                - type: ORIGINAL
+                                  url: "https://example.com/attachment/4"
+                          all_fail_reason: []
               schema:
                 type: object
                 properties:
@@ -4387,7 +4218,10 @@ paths:
                             token: {type: string, description: Incode session token for the SDK.}
                             url_api: {type: string, example: "https://demo-api.incodesmile.com/0/"}
                             should_record_session: {type: boolean, example: true}
-                            result: {type: [string, 'null']}
+                            result:
+                              anyOf:
+                              - $ref: '#/components/schemas/IdentityVerificationResult'
+                              - type: 'null'
         '400':
           description: Bad request
           content:
@@ -5320,6 +5154,83 @@ paths:
                         CardDebit:
                           $ref: '#/components/schemas/Card'
 
+  /user/{userId}/card:
+    get:
+      tags:
+      - Card Management
+      summary: List Cards
+      x-bunq-encryption-required: true
+      x-bunq-in-development: true
+      description: |
+        Get all cards (credit and debit) available to the user.
+
+        **Device encryption:** bunq always encrypts the response of this endpoint, so the card
+        details reach only the user's device and not your backend.
+        - When you act for a provisioned user, send the user's registered device in
+          `X-Bunq-Device-Uuid`. bunq encrypts the response for that device. Without the header the
+          request gets a 400.
+        - When you read your own card, bunq encrypts the response for your installation key.
+
+        The body on the wire is AES-256-CBC ciphertext. The key, IV and HMAC come in the
+        `X-Bunq-Device-Encryption-*` response headers. After decryption the body has the shape below.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      - $ref: '#/components/parameters/BunqDeviceUuid'
+      responses:
+        '200':
+          description: List of all user cards (encrypted for the device; decrypted shape shown)
+          headers:
+            X-Bunq-Device-Encryption-Key:
+              $ref: '#/components/headers/BunqDeviceEncryptionKey'
+            X-Bunq-Device-Encryption-Iv:
+              $ref: '#/components/headers/BunqDeviceEncryptionIv'
+            X-Bunq-Device-Encryption-Hmac:
+              $ref: '#/components/headers/BunqDeviceEncryptionHmac'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      oneOf:
+                      - type: object
+                        properties:
+                          CardCredit:
+                            $ref: '#/components/schemas/Card'
+                      - type: object
+                        properties:
+                          CardDebit:
+                            $ref: '#/components/schemas/Card'
+                  Pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '400':
+          description: |
+            Bad request. Returned when you act for a user without `X-Bunq-Device-Uuid`
+            ("This endpoint only accepts a call of a registered device."), or with a device that is
+            unknown, deactivated, or registered for another user
+            ("Unable to read the request of this device.").
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
   /user/{userId}/card/{cardId}:
     get:
       tags:
@@ -5398,6 +5309,125 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+    put:
+      tags:
+      - Card Management
+      summary: Update Card
+      x-bunq-encryption-required: true
+      x-bunq-in-development: true
+      description: |
+        🔒 **Encrypted endpoint** — the request body and response are end-to-end encrypted. See the Encryption section.
+
+        Update card details including PIN code, status, limits, and settings.
+        Can be used to activate cards when they are received.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: cardId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
+      - $ref: '#/components/parameters/BunqClientEncryptionIv'
+      - $ref: '#/components/parameters/BunqClientEncryptionKey'
+      - $ref: '#/components/parameters/BunqClientEncryptionHmac'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pin_code:
+                  type: string
+                  description: The plaintext PIN code (requires encryption)
+                  example: "0461"
+                status:
+                  type: string
+                  enum: [ACTIVE, DEACTIVATED, LOST, STOLEN, CANCELLED]
+                  example: "ACTIVE"
+                  description: |
+                    Card status to set:
+                    - `ACTIVE`: Activate the card
+                    - `DEACTIVATED`: Temporarily deactivate the card
+                    - `LOST`: Report card as lost (permanent)
+                    - `STOLEN`: Report card as stolen (permanent)
+                    - `CANCELLED`: Cancel the card (permanent)
+                card_limit:
+                  type: object
+                  description: Daily spending limit for the card
+                  properties:
+                    value:
+                      type: string
+                      example: "1000.00"
+                    currency:
+                      type: string
+                      example: "EUR"
+                card_limit_atm:
+                  type: object
+                  description: Daily ATM withdrawal limit
+                  properties:
+                    value:
+                      type: string
+                      example: "500.00"
+                    currency:
+                      type: string
+                      example: "EUR"
+                monetary_account_id_fallback:
+                  type: integer
+                  description: ID of fallback account for insufficient balance
+                  example: 42
+                cancellation_reason:
+                  type: string
+                  enum: [FRAUD, LOST, STOLEN, OTHER]
+                  example: "LOST"
+                  description: |
+                    Reason for cancelling card:
+                    - `FRAUD`: Fraudulent activity detected
+                    - `LOST`: Card has been lost
+                    - `STOLEN`: Card has been stolen
+                    - `OTHER`: Other reason
+      responses:
+        '200':
+          description: Card updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      oneOf:
+                      - type: object
+                        properties:
+                          CardCredit:
+                            $ref: '#/components/schemas/Card'
+                      - type: object
+                        properties:
+                          CardDebit:
+                            $ref: '#/components/schemas/Card'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /user/{userId}/card/{cardId}/primary-account-number:
     post:
       tags:
@@ -5469,6 +5499,336 @@ paths:
             ("This endpoint only accepts a call of a registered device."), or with a device that is
             unknown, deactivated, or registered for another user
             ("Unable to read the request of this device.").
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /user/{userId}/card/{cardId}/generated-cvc2:
+    post:
+      tags:
+      - Card Management
+      summary: Create Generated CVC2
+      x-bunq-encryption-required: true
+      x-bunq-in-development: true
+      description: |
+        🔒 **Encrypted endpoint** — the request body and response are end-to-end encrypted. See the Encryption section.
+
+        Generate a new CVC2 code for a card.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: cardId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
+      - $ref: '#/components/parameters/BunqClientEncryptionIv'
+      - $ref: '#/components/parameters/BunqClientEncryptionKey'
+      - $ref: '#/components/parameters/BunqClientEncryptionHmac'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  enum: [STATIC, GENERATED]
+                  example: "STATIC"
+                  description: The type of generated CVC2.
+      responses:
+        '200':
+          description: Generated CVC2 created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/IdObject'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /user/{userId}/card/{cardId}/generated-cvc2/{generatedCvc2Id}:
+    get:
+      tags:
+      - Card Management
+      summary: Get Generated CVC2 Details
+      x-bunq-encryption-required: true
+      x-bunq-in-development: true
+      description: |
+        Get the details for a specific generated CVC2 code.
+
+        **Device encryption:** bunq always encrypts the response of this endpoint, so the card
+        details reach only the user's device and not your backend.
+        - When you act for a provisioned user, send the user's registered device in
+          `X-Bunq-Device-Uuid`. bunq encrypts the response for that device. Without the header the
+          request gets a 400.
+        - When you read your own card, bunq encrypts the response for your installation key.
+
+        The body on the wire is AES-256-CBC ciphertext. The key, IV and HMAC come in the
+        `X-Bunq-Device-Encryption-*` response headers. After decryption the body has the shape below.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: cardId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: generatedCvc2Id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      - $ref: '#/components/parameters/BunqDeviceUuid'
+      responses:
+        '200':
+          description: Generated CVC2 details (encrypted for the device; decrypted shape shown)
+          headers:
+            X-Bunq-Device-Encryption-Key:
+              $ref: '#/components/headers/BunqDeviceEncryptionKey'
+            X-Bunq-Device-Encryption-Iv:
+              $ref: '#/components/headers/BunqDeviceEncryptionIv'
+            X-Bunq-Device-Encryption-Hmac:
+              $ref: '#/components/headers/BunqDeviceEncryptionHmac'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        CardGeneratedCvc2:
+                          $ref: '#/components/schemas/CardGeneratedCvc2'
+        '400':
+          description: |
+            Bad request. Returned when you act for a user without `X-Bunq-Device-Uuid`
+            ("This endpoint only accepts a call of a registered device."), or with a device that is
+            unknown, deactivated, or registered for another user
+            ("Unable to read the request of this device.").
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      tags:
+      - Card Management
+      summary: Update Generated CVC2
+      x-bunq-encryption-required: true
+      x-bunq-in-development: true
+      description: |
+        🔒 **Encrypted endpoint** — the request body and response are end-to-end encrypted. See the Encryption section.
+
+        Update a generated CVC2 code for a card.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: cardId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: generatedCvc2Id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
+      - $ref: '#/components/parameters/BunqClientEncryptionIv'
+      - $ref: '#/components/parameters/BunqClientEncryptionKey'
+      - $ref: '#/components/parameters/BunqClientEncryptionHmac'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  enum: [STATIC, GENERATED]
+                  example: "STATIC"
+                  description: The type of generated CVC2.
+      responses:
+        '200':
+          description: Generated CVC2 updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/IdObject'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /user/{userId}/monetary-account/{accountId}/mastercard-action:
+    get:
+      tags:
+      - Card Management
+      summary: List Mastercard Actions
+      x-bunq-in-development: true
+      description: |
+        List the card transactions (Mastercard actions) for a monetary account.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      responses:
+        '200':
+          description: List of card transactions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        MasterCardAction:
+                          $ref: '#/components/schemas/MasterCardAction'
+                  Pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /user/{userId}/monetary-account/{accountId}/mastercard-action/{mastercardActionId}:
+    get:
+      tags:
+      - Card Management
+      summary: Get Mastercard Action Details
+      x-bunq-in-development: true
+      description: |
+        Get the details of a specific card transaction.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: mastercardActionId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      responses:
+        '200':
+          description: Card transaction details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        MasterCardAction:
+                          $ref: '#/components/schemas/MasterCardAction'
+        '400':
+          description: Bad request
           content:
             application/json:
               schema:
@@ -8616,15 +8976,6 @@ webhooks:
                               type: string
                               enum: [NONE, USER, SYSTEM]
                               example: "NONE"
-                            oauth_request:
-                              type: object
-                              properties:
-                                id:
-                                  type: integer
-                                  example: 456
-                                status:
-                                  type: string
-                                  example: "PENDING"
       responses:
         '200':
           description: Webhook received successfully

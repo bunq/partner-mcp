@@ -4,7 +4,7 @@ import { BunqClient } from "../src/bunq-client.ts";
 import { buildPath, handleTool, hideSecret, validateArgs } from "../src/handler.ts";
 import { OPERATIONS } from "../src/operations.ts";
 import { TOOLS } from "../src/tools.ts";
-import { createFakeBunq, PARTNER_USER_ID, PROVISIONED_USER_ID } from "./fake-bunq.ts";
+import { createFakeBunq, PROVISIONED_USER_ID } from "./fake-bunq.ts";
 
 const API_KEY = "sandbox_partner_key";
 const TOOL_BY_NAME = new Map(TOOLS.map((t) => [t.name, t]));
@@ -44,9 +44,8 @@ test("a numeric string becomes a number; a non-number is refused", () => {
   assert.throws(() => validateArgs(tool, { user_id: "abc", card_id: 7 }), /must be a number/);
 });
 
-test("buildPath fills placeholders, the partner id, and only present query arguments", () => {
+test("buildPath fills placeholders and only present query arguments", () => {
   assert.equal(buildPath(OPERATIONS.get_payment, { user_id: 5, account_id: 6, payment_id: 7 }, 100), "/user/5/monetary-account/6/payment/7");
-  assert.equal(buildPath(OPERATIONS.get_oauth_client, { oauth_client_id: 3 }, 100), "/user/100/oauth-client/3");
   assert.equal(buildPath(OPERATIONS.list_provisions, { status: "ACTIVE", external_uuid: "" }, 100), "/partner-user-provision?status=ACTIVE");
 });
 
@@ -77,14 +76,6 @@ test("a per-user tool sends the documented request with the provisioned user's s
     counterparty_alias: { type: "IBAN", value: "NL00BUNQ0000000000", name: "" },
     description: "Test",
   });
-});
-
-test("an OAuth tool uses the partner's own user id in the path", async () => {
-  const { client, fake } = createClient();
-
-  await handleTool("list_oauth_clients", {}, client);
-
-  assert.equal(fake.allCall.at(-1)!.path, `/v1/user/${PARTNER_USER_ID}/oauth-client`);
 });
 
 test("create_user_session by provision_id reads the credential itself and hides it", async () => {
