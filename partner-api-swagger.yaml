@@ -76,7 +76,7 @@ components:
       type: apiKey
       in: header
       name: X-Bunq-Client-Signature
-      description: Base64 RSA-SHA256 (PKCS#1 v1.5) signature of the request body, made with your installation private key. Required on calls that create a payment. bunq can also require it on POST /session-server.
+      description: Base64 RSA-SHA256 (PKCS#1 v1.5) signature of the request body, made with your installation private key. Required on POST /session-server and on calls that create a payment.
 
   schemas:
     Id:
@@ -1593,14 +1593,14 @@ components:
       required: true
       schema:
         type: string
-        description: Session token from POST /session-server
+        description: The session token. It is the `token` value of the `Token` object in the response of POST /session-server.
     BunqClientAuthenticationInstallation:
       name: X-Bunq-Client-Authentication
       in: header
       required: true
       schema:
         type: string
-        description: Installation token from POST /installation. Use it only on POST /device-server and POST /session-server.
+        description: The installation token. It is the `token` value of the `Token` object in the response of POST /installation. Use it only on POST /device-server and POST /session-server. All other calls use the session token from POST /session-server.
     BunqClientSignature:
       name: X-Bunq-Client-Signature
       in: header
@@ -1850,6 +1850,8 @@ paths:
         Register a new device server using your installation token.
         The API key will be bound to the specified IP addresses.
 
+        Authenticate with the installation token: send the `token` value of the `Token` object from the POST /installation response in `X-Bunq-Client-Authentication`. This call needs no signature.
+
         **Wildcard API Keys**: Allow API calls even after IP address changes.
         Learn more: https://bunq.com/en/apikey-dynamic-ip
       security:
@@ -1968,7 +1970,9 @@ paths:
 
         **Note**: IP address must match the one bound to your API key.
 
-        Send the installation token in `X-Bunq-Client-Authentication`. Sign this call: bunq can require the signature on session creation, and it always checks a signature that you send.
+        Authenticate with the installation token: send the `token` value of the `Token` object from the POST /installation response in `X-Bunq-Client-Authentication`. Sign the request body with your installation private key and send the signature in `X-Bunq-Client-Signature`.
+
+        The response holds the session token. Use it in `X-Bunq-Client-Authentication` on all later calls.
       security:
       - InstallationAuth: []
       - ClientSignature: []
@@ -1980,7 +1984,7 @@ paths:
       - *id005
       - *id006
       - $ref: '#/components/parameters/BunqClientAuthenticationInstallation'
-      - *id008
+      - $ref: '#/components/parameters/BunqClientSignatureRequired'
       requestBody:
         required: true
         content:
