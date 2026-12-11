@@ -1531,9 +1531,9 @@ components:
       required: true
       description: |
         Device signature. The `public_uuid` of an active device registered for the user with
-        `POST /user/{userId}/device-anonymous`. Required when you pay for a provisioned user. Send
-        it together with `X-Bunq-Device-Timestamp` and `X-Bunq-Device-Signature`. Not needed when
-        you pay from your own account.
+        `POST /user/{userId}/device-anonymous`. Required when you pay or answer a 3DS challenge for
+        a provisioned user. Send it together with `X-Bunq-Device-Timestamp` and
+        `X-Bunq-Device-Signature`. Not needed when you pay from your own account.
       schema:
         type: string
         example: "252e-fb1e-04b74214-b9e9467c3-c6d2fbf"
@@ -1542,10 +1542,10 @@ components:
       in: header
       required: true
       description: |
-        Device signature. Required when you pay for a provisioned user. Not needed when you pay from
-        your own account. The current time as Unix seconds. bunq accepts it from 15 seconds in the
-        past to 5 seconds in the future. Send it together with `X-Bunq-Device-Uuid` and
-        `X-Bunq-Device-Signature`.
+        Device signature. Required when you pay or answer a 3DS challenge for a provisioned user.
+        Not needed when you pay from your own account. The current time as Unix seconds. bunq
+        accepts it from 15 seconds in the past to 5 seconds in the future. Send it together with
+        `X-Bunq-Device-Uuid` and `X-Bunq-Device-Signature`.
       schema:
         type: string
         example: "1762423200"
@@ -1554,10 +1554,10 @@ components:
       in: header
       required: true
       description: |
-        Device signature. Required when you pay for a provisioned user. Not needed when you pay from
-        your own account. Base64 signature with SHA-256, made with the device's private key on
-        the user's device: `SHA256withRSA` (PKCS#1 v1.5) for an RSA device key, or
-        `SHA256withECDSA` (DER-encoded) for an elliptic curve device key. Signed string:
+        Device signature. Required when you pay or answer a 3DS challenge for a provisioned user.
+        Not needed when you pay from your own account. Base64 signature with SHA-256, made with
+        the device's private key on the user's device: `SHA256withRSA` (PKCS#1 v1.5) for an RSA
+        device key, or `SHA256withECDSA` (DER-encoded) for an elliptic curve device key. Signed string:
         `<X-Bunq-Device-Uuid>` + `\n` + `<X-Bunq-Device-Timestamp>` + `\n` + `<request body>`.
         The body must be byte-identical to the body you send.
       schema:
@@ -4641,6 +4641,44 @@ paths:
         determined one) is checked against the transaction amount. If it is insufficient the
         approval is rejected with a `400` and the challenge request keeps its current status,
         so it can be retried against a different account.
+
+        **Device signature of the user:**
+        When you accept or reject a challenge for a provisioned user, the user's device must sign
+        the request, because an accepted challenge results in a payment. Send `X-Bunq-Device-Uuid`,
+        `X-Bunq-Device-Timestamp` and `X-Bunq-Device-Signature`.
+
+        How to create the signature on the device: see the **Sign a Request with the Device** guide.
+      x-codeSamples:
+      - lang: HTTP
+        label: HTTP
+        source: |
+          PUT /user/{userId}/challenge-request/{challengeRequestId} HTTP/1.1
+          Host: partner-api.sandbox.bunq.com
+          X-Bunq-Client-Authentication: <session token>
+          X-Bunq-Client-Signature: <request signature>
+          X-Bunq-Device-Uuid: <public_uuid of the device of the user>
+          X-Bunq-Device-Timestamp: <Unix seconds>
+          X-Bunq-Device-Signature: <device signature>
+          Content-Type: application/json
+
+          {
+            "status": "ACCEPTED_PENDING_RESPONSE",
+            "monetary_account_id": 42
+          }
+      - lang: cURL
+        label: cURL
+        source: |
+          curl -X PUT "https://partner-api.sandbox.bunq.com/user/{userId}/challenge-request/{challengeRequestId}" \
+            -H "X-Bunq-Client-Authentication: <session token>" \
+            -H "X-Bunq-Client-Signature: <request signature>" \
+            -H "X-Bunq-Device-Uuid: <public_uuid of the device of the user>" \
+            -H "X-Bunq-Device-Timestamp: <Unix seconds>" \
+            -H "X-Bunq-Device-Signature: <device signature>" \
+            -H "Content-Type: application/json" \
+            --data '{
+            "status": "ACCEPTED_PENDING_RESPONSE",
+            "monetary_account_id": 42
+          }'
       security:
       - SessionAuth: []
       - ClientSignature: []
@@ -4664,6 +4702,9 @@ paths:
       - *id007
       - *id008
       - $ref: '#/components/parameters/BunqClientIdempotencyKey'
+      - $ref: '#/components/parameters/BunqDeviceUuidSignature'
+      - $ref: '#/components/parameters/BunqDeviceTimestamp'
+      - $ref: '#/components/parameters/BunqDeviceSignature'
       requestBody:
         required: true
         content:
@@ -6190,7 +6231,7 @@ paths:
         required: true
         schema:
           type: integer
-        description: User ID
+        description: Your own user ID. For the webhooks of a provisioned user, the UserApiKey.id from the session of that user (not the UserPerson.id).
       - *id001
       - *id002
       - *id003
@@ -6335,7 +6376,7 @@ paths:
         required: true
         schema:
           type: integer
-        description: User ID
+        description: Your own user ID. For the webhooks of a provisioned user, the UserApiKey.id from the session of that user (not the UserPerson.id).
       - *id001
       - *id002
       - *id003
