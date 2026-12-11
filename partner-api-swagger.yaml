@@ -1732,6 +1732,11 @@ paths:
         required: true
         content:
           application/json:
+            examples:
+              installation:
+                summary: Installation
+                value:
+                  client_public_key: "<client-public-key>"
             schema:
               type: object
               required:
@@ -1760,6 +1765,20 @@ paths:
                 type: string
           content:
             application/json:
+              examples:
+                installation:
+                  summary: Installation created
+                  value:
+                    Response:
+                    - Id:
+                        id: 1
+                    - Token:
+                        id: 2
+                        created: "2026-01-01 12:00:00.000000"
+                        updated: "2026-01-01 12:00:00.000000"
+                        token: "<token>"
+                    - ServerPublicKey:
+                        server_public_key: "<server-public-key>"
               schema:
                 type: object
                 properties:
@@ -1837,6 +1856,18 @@ paths:
         required: true
         content:
           application/json:
+            examples:
+              partner_key:
+                summary: Device for your partner API key
+                value:
+                  secret: "<secret>"
+                  description: Example server
+              provisioned_user_credential:
+                summary: Device for the credential token of a provisioned user
+                description: Use credential.token_value of the provision as the secret.
+                value:
+                  secret: "<secret>"
+                  description: Example server
             schema:
               type: object
               required:
@@ -1862,6 +1893,13 @@ paths:
           description: Device server created successfully
           content:
             application/json:
+              examples:
+                device_server:
+                  summary: Device server created
+                  value:
+                    Response:
+                    - Id:
+                        id: 1
               schema:
                 type: object
                 properties:
@@ -1933,6 +1971,15 @@ paths:
         required: true
         content:
           application/json:
+            examples:
+              partner_key:
+                summary: Session with your partner API key
+                value:
+                  secret: "<secret>"
+              provisioned_user_credential:
+                summary: Session with the credential token of a provisioned user
+                value:
+                  secret: "<secret>"
             schema:
               type: object
               required:
@@ -1947,6 +1994,86 @@ paths:
           description: Session created successfully
           content:
             application/json:
+              examples:
+                partner_key:
+                  summary: "Partner API key: the response holds your UserCompany"
+                  description: "Shortened: the real UserCompany object has more fields, for example alias, address_main, user_onboarding and customer_limit."
+                  value:
+                    Response:
+                    - Id:
+                        id: 1
+                    - Token:
+                        id: 1
+                        created: "2026-01-01 12:00:00.000000"
+                        updated: "2026-01-01 12:00:00.000000"
+                        token: "<token>"
+                    - UserCompany:
+                        id: 2
+                        created: "2026-01-01 12:00:00.000000"
+                        updated: "2026-01-01 12:00:00.000000"
+                        status: ACTIVE
+                        sub_status: NONE
+                        public_uuid: "00000000-0000-0000-0000-000000000000"
+                        display_name: Jane Doe
+                        public_nick_name: Jane
+                        language: en_US
+                        region: en_US
+                        session_timeout: 604800
+                        name: Example Name
+                        chamber_of_commerce_number: "00000000"
+                        legal_form: EENMANSZAAK
+                        country: NL
+                provisioned_user_credential:
+                  summary: "Credential token of a provisioned user: the response holds the UserApiKey"
+                  value:
+                    Response:
+                    - Id:
+                        id: 1
+                    - Token:
+                        id: 1
+                        created: "2026-01-01 12:00:00.000000"
+                        updated: "2026-01-01 12:00:00.000000"
+                        token: "<token>"
+                    - UserApiKey:
+                        id: 2
+                        created: "2026-01-01 12:00:00.000000"
+                        updated: "2026-01-01 12:00:00.000000"
+                        requested_by_user:
+                          UserCompany:
+                            id: 3
+                            display_name: Jane Doe
+                            public_nick_name: Jane
+                            avatar:
+                              uuid: "00000000-0000-0000-0000-000000000000"
+                              image:
+                              - attachment_public_uuid: "00000000-0000-0000-0000-000000000000"
+                                height: 126
+                                width: 200
+                                content_type: "image/jpeg"
+                                urls:
+                                - type: ORIGINAL
+                                  url: "<avatar-url>"
+                              anchor_uuid: "00000000-0000-0000-0000-000000000000"
+                              style: NONE
+                            session_timeout: 604800
+                        granted_by_user:
+                          UserPerson:
+                            id: 4
+                            display_name: Jane Doe
+                            public_nick_name: Jane
+                            avatar:
+                              uuid: "00000000-0000-0000-0000-000000000000"
+                              image:
+                              - attachment_public_uuid: "00000000-0000-0000-0000-000000000000"
+                                height: 126
+                                width: 200
+                                content_type: "image/jpeg"
+                                urls:
+                                - type: ORIGINAL
+                                  url: "<avatar-url>"
+                              anchor_uuid: "00000000-0000-0000-0000-000000000000"
+                              style: NONE
+                            session_timeout: 604800
               schema:
                 type: object
                 properties:
@@ -2252,6 +2379,30 @@ paths:
         required: true
         content:
           application/json:
+            examples:
+              person:
+                summary: "Person (PARTNER_USER_PERSON)"
+                value:
+                  external_uuid: "00000000-0000-0000-0000-000000000000"
+                  products:
+                  - USER_VERIFIED
+                  country_of_residence: ES
+                  date_of_birth: "1990-01-01"
+                  user_verified_type: PARTNER_USER_PERSON
+                  phone_number: "+31600000000"
+                  email: "user@example.com"
+              company:
+                summary: "Company (PARTNER_USER_COMPANY), linked to the provision of its director"
+                value:
+                  external_uuid: "00000000-0000-0000-0000-000000000000"
+                  products:
+                  - USER_VERIFIED
+                  user_verified_type: PARTNER_USER_COMPANY
+                  director_partner_user_provision_id: 1
+                  company_name: Example B.V.
+                  company_country: NL
+                  company_legal_form: BESLOTEN_VENNOOTSCHAP
+                  company_chamber_of_commerce_number: "00000000"
             schema:
               type: object
               required:
@@ -2319,6 +2470,41 @@ paths:
           description: Partner user provision created successfully. The response holds the full provision.
           content:
             application/json:
+              examples:
+                person:
+                  summary: "Person: provision created"
+                  value:
+                    Response:
+                    - PartnerUserProvision:
+                        id: 1
+                        created: "2026-01-01 12:00:00.000000"
+                        updated: "2026-01-01 12:00:00.000000"
+                        external_uuid: "00000000-0000-0000-0000-000000000000"
+                        status: CREATED
+                        sub_status: PENDING_PROCESS_USER
+                        action_required: SYSTEM
+                        products:
+                        - USER_VERIFIED
+                        label_user: null
+                        oauth_request: null
+                        credential: null
+                company:
+                  summary: "Company: provision created"
+                  value:
+                    Response:
+                    - PartnerUserProvision:
+                        id: 2
+                        created: "2026-01-01 12:00:00.000000"
+                        updated: "2026-01-01 12:00:00.000000"
+                        external_uuid: "00000000-0000-0000-0000-000000000000"
+                        status: CREATED
+                        sub_status: PENDING_PROCESS_USER
+                        action_required: SYSTEM
+                        products:
+                        - USER_VERIFIED
+                        label_user: null
+                        oauth_request: null
+                        credential: null
               schema:
                 type: object
                 properties:
@@ -2333,6 +2519,13 @@ paths:
           description: Bad request - invalid parameters
           content:
             application/json:
+              examples:
+                missing_products:
+                  summary: The products field is missing
+                  value:
+                    Error:
+                    - error_description: "Missing required field \"products\"."
+                      error_description_translated: "Missing required field \"products\"."
               schema:
                 $ref: '#/components/schemas/Error'
     get:
@@ -2413,6 +2606,332 @@ paths:
           description: Partner user provision details
           content:
             application/json:
+              examples:
+                created_pending_process_user:
+                  summary: "CREATED / PENDING_PROCESS_USER: bunq creates the user"
+                  value:
+                    Response:
+                    - PartnerUserProvision:
+                        id: 1
+                        created: "2026-01-01 12:00:00.000000"
+                        updated: "2026-01-01 12:00:00.000000"
+                        external_uuid: "00000000-0000-0000-0000-000000000000"
+                        status: CREATED
+                        sub_status: PENDING_PROCESS_USER
+                        action_required: SYSTEM
+                        products:
+                        - USER_VERIFIED
+                        label_user: null
+                        oauth_request: null
+                        credential: null
+                created_pending_process_relation_user:
+                  summary: "CREATED / PENDING_PROCESS_RELATION_USER: bunq links the user to you"
+                  value:
+                    Response:
+                    - PartnerUserProvision:
+                        id: 1
+                        created: "2026-01-01 12:00:00.000000"
+                        updated: "2026-01-01 12:00:00.000000"
+                        external_uuid: "00000000-0000-0000-0000-000000000000"
+                        status: CREATED
+                        sub_status: PENDING_PROCESS_RELATION_USER
+                        action_required: SYSTEM
+                        products:
+                        - USER_VERIFIED
+                        label_user:
+                          uuid: "00000000-0000-0000-0000-000000000000"
+                          display_name: Jane Doe
+                          country: NL
+                          avatar:
+                            uuid: "00000000-0000-0000-0000-000000000000"
+                            image:
+                            - attachment_public_uuid: "00000000-0000-0000-0000-000000000000"
+                              height: 126
+                              width: 200
+                              content_type: "image/jpeg"
+                              urls:
+                              - type: ORIGINAL
+                                url: "<avatar-url>"
+                            anchor_uuid: "00000000-0000-0000-0000-000000000000"
+                            style: NONE
+                          public_nick_name: Jane
+                          type: PERSON
+                        oauth_request: null
+                        credential: null
+                created_pending_process_oauth_request:
+                  summary: "CREATED / PENDING_PROCESS_OAUTH_REQUEST: bunq creates the OAuth request and the credential"
+                  value:
+                    Response:
+                    - PartnerUserProvision:
+                        id: 1
+                        created: "2026-01-01 12:00:00.000000"
+                        updated: "2026-01-01 12:00:00.000000"
+                        external_uuid: "00000000-0000-0000-0000-000000000000"
+                        status: CREATED
+                        sub_status: PENDING_PROCESS_OAUTH_REQUEST
+                        action_required: SYSTEM
+                        products:
+                        - USER_VERIFIED
+                        label_user:
+                          uuid: "00000000-0000-0000-0000-000000000000"
+                          display_name: Jane Doe
+                          country: NL
+                          avatar:
+                            uuid: "00000000-0000-0000-0000-000000000000"
+                            image:
+                            - attachment_public_uuid: "00000000-0000-0000-0000-000000000000"
+                              height: 126
+                              width: 200
+                              content_type: "image/jpeg"
+                              urls:
+                              - type: ORIGINAL
+                                url: "<avatar-url>"
+                            anchor_uuid: "00000000-0000-0000-0000-000000000000"
+                            style: NONE
+                          public_nick_name: Jane
+                          type: PERSON
+                        oauth_request: null
+                        credential: null
+                active_pending_process_user_onboarding:
+                  summary: "ACTIVE / PENDING_PROCESS_USER_ONBOARDING: the credential token is ready, complete the onboarding"
+                  value:
+                    Response:
+                    - PartnerUserProvision:
+                        id: 1
+                        created: "2026-01-01 12:00:00.000000"
+                        updated: "2026-01-01 12:00:00.000000"
+                        external_uuid: "00000000-0000-0000-0000-000000000000"
+                        status: ACTIVE
+                        sub_status: PENDING_PROCESS_USER_ONBOARDING
+                        action_required: USER
+                        products:
+                        - USER_VERIFIED
+                        label_user:
+                          uuid: "00000000-0000-0000-0000-000000000000"
+                          display_name: Jane Doe
+                          country: NL
+                          avatar:
+                            uuid: "00000000-0000-0000-0000-000000000000"
+                            image:
+                            - attachment_public_uuid: "00000000-0000-0000-0000-000000000000"
+                              height: 126
+                              width: 200
+                              content_type: "image/jpeg"
+                              urls:
+                              - type: ORIGINAL
+                                url: "<avatar-url>"
+                            anchor_uuid: "00000000-0000-0000-0000-000000000000"
+                            style: NONE
+                          public_nick_name: Jane
+                          type: PERSON
+                        oauth_request:
+                          uuid: "00000000-0000-0000-0000-000000000000"
+                          created: "2026-01-01 12:00:00.000000"
+                          updated: "2026-01-01 12:00:00.000000"
+                          oauth_client_id: 2
+                          oauth_client_display_name: null
+                          response_type: code
+                          callback_url: "https://www.bunq.com/"
+                          status: ACCEPTED
+                          state: null
+                          authorization_code: "<authorization-code>"
+                          user_alias_created:
+                            uuid: "00000000-0000-0000-0000-000000000000"
+                            display_name: Jane Doe
+                            country: "000"
+                            avatar:
+                              uuid: "00000000-0000-0000-0000-000000000000"
+                              image:
+                              - attachment_public_uuid: "00000000-0000-0000-0000-000000000000"
+                                height: 126
+                                width: 200
+                                content_type: "image/jpeg"
+                                urls:
+                                - type: ORIGINAL
+                                  url: "<avatar-url>"
+                              anchor_uuid: "00000000-0000-0000-0000-000000000000"
+                              style: NONE
+                            public_nick_name: Jane
+                            type: COMPANY
+                          redirect_url: "https://www.bunq.com/?code=<authorization-code>"
+                          type: BUNQ
+                        credential:
+                          id: 3
+                          created: "2026-01-01 12:00:00.000000"
+                          updated: "2026-01-01 12:00:00.000000"
+                          status: PENDING_FIRST_USE
+                          expiry_time: "2026-01-01 12:00:00.000000"
+                          token_value: "<credential-token>"
+                          permitted_device: null
+                company_active_pending_process_user_onboarding:
+                  summary: "Company: ACTIVE / PENDING_PROCESS_USER_ONBOARDING, without OAuth request or credential"
+                  value:
+                    Response:
+                    - PartnerUserProvision:
+                        id: 1
+                        created: "2026-01-01 12:00:00.000000"
+                        updated: "2026-01-01 12:00:00.000000"
+                        external_uuid: "00000000-0000-0000-0000-000000000000"
+                        status: ACTIVE
+                        sub_status: PENDING_PROCESS_USER_ONBOARDING
+                        action_required: USER
+                        products:
+                        - USER_VERIFIED
+                        label_user:
+                          uuid: "00000000-0000-0000-0000-000000000000"
+                          display_name: Jane Doe
+                          country: NL
+                          avatar:
+                            uuid: "00000000-0000-0000-0000-000000000000"
+                            image:
+                            - attachment_public_uuid: "00000000-0000-0000-0000-000000000000"
+                              height: 126
+                              width: 200
+                              content_type: "image/jpeg"
+                              urls:
+                              - type: ORIGINAL
+                                url: "<avatar-url>"
+                            anchor_uuid: "00000000-0000-0000-0000-000000000000"
+                            style: NONE
+                          public_nick_name: Jane
+                          type: COMPANY
+                        oauth_request: null
+                        credential: null
+                token_reset_requested:
+                  summary: "TOKEN_RESET_REQUESTED / PENDING_PROCESS_TOKEN_RESET: the old credential is removed"
+                  value:
+                    Response:
+                    - PartnerUserProvision:
+                        id: 1
+                        created: "2026-01-01 12:00:00.000000"
+                        updated: "2026-01-01 12:00:00.000000"
+                        external_uuid: "00000000-0000-0000-0000-000000000000"
+                        status: TOKEN_RESET_REQUESTED
+                        sub_status: PENDING_PROCESS_TOKEN_RESET
+                        action_required: SYSTEM
+                        products:
+                        - USER_VERIFIED
+                        label_user:
+                          uuid: "00000000-0000-0000-0000-000000000000"
+                          display_name: Jane Doe
+                          country: NL
+                          avatar:
+                            uuid: "00000000-0000-0000-0000-000000000000"
+                            image:
+                            - attachment_public_uuid: "00000000-0000-0000-0000-000000000000"
+                              height: 126
+                              width: 200
+                              content_type: "image/jpeg"
+                              urls:
+                              - type: ORIGINAL
+                                url: "<avatar-url>"
+                            anchor_uuid: "00000000-0000-0000-0000-000000000000"
+                            style: NONE
+                          public_nick_name: Jane
+                          type: PERSON
+                        oauth_request:
+                          uuid: "00000000-0000-0000-0000-000000000000"
+                          created: "2026-01-01 12:00:00.000000"
+                          updated: "2026-01-01 12:00:00.000000"
+                          oauth_client_id: 2
+                          oauth_client_display_name: null
+                          response_type: code
+                          callback_url: "https://www.bunq.com/"
+                          status: ACCEPTED
+                          state: null
+                          authorization_code: "<authorization-code>"
+                          user_alias_created:
+                            uuid: "00000000-0000-0000-0000-000000000000"
+                            display_name: Jane Doe
+                            country: "000"
+                            avatar:
+                              uuid: "00000000-0000-0000-0000-000000000000"
+                              image:
+                              - attachment_public_uuid: "00000000-0000-0000-0000-000000000000"
+                                height: 126
+                                width: 200
+                                content_type: "image/jpeg"
+                                urls:
+                                - type: ORIGINAL
+                                  url: "<avatar-url>"
+                              anchor_uuid: "00000000-0000-0000-0000-000000000000"
+                              style: NONE
+                            public_nick_name: Jane
+                            type: COMPANY
+                          redirect_url: "https://www.bunq.com/?code=<authorization-code>"
+                          type: BUNQ
+                        credential: null
+                token_reset_done:
+                  summary: "ACTIVE / NONE after a token reset: the new credential token is ready"
+                  value:
+                    Response:
+                    - PartnerUserProvision:
+                        id: 1
+                        created: "2026-01-01 12:00:00.000000"
+                        updated: "2026-01-01 12:00:00.000000"
+                        external_uuid: "00000000-0000-0000-0000-000000000000"
+                        status: ACTIVE
+                        sub_status: NONE
+                        action_required: NONE
+                        products:
+                        - USER_VERIFIED
+                        label_user:
+                          uuid: "00000000-0000-0000-0000-000000000000"
+                          display_name: Jane Doe
+                          country: NL
+                          avatar:
+                            uuid: "00000000-0000-0000-0000-000000000000"
+                            image:
+                            - attachment_public_uuid: "00000000-0000-0000-0000-000000000000"
+                              height: 126
+                              width: 200
+                              content_type: "image/jpeg"
+                              urls:
+                              - type: ORIGINAL
+                                url: "<avatar-url>"
+                            anchor_uuid: "00000000-0000-0000-0000-000000000000"
+                            style: NONE
+                          public_nick_name: Jane
+                          type: PERSON
+                        oauth_request:
+                          uuid: "00000000-0000-0000-0000-000000000000"
+                          created: "2026-01-01 12:00:00.000000"
+                          updated: "2026-01-01 12:00:00.000000"
+                          oauth_client_id: 2
+                          oauth_client_display_name: null
+                          response_type: code
+                          callback_url: "https://www.bunq.com/"
+                          status: ACCEPTED
+                          state: null
+                          authorization_code: "<authorization-code>"
+                          user_alias_created:
+                            uuid: "00000000-0000-0000-0000-000000000000"
+                            display_name: Jane Doe
+                            country: "000"
+                            avatar:
+                              uuid: "00000000-0000-0000-0000-000000000000"
+                              image:
+                              - attachment_public_uuid: "00000000-0000-0000-0000-000000000000"
+                                height: 126
+                                width: 200
+                                content_type: "image/jpeg"
+                                urls:
+                                - type: ORIGINAL
+                                  url: "<avatar-url>"
+                              anchor_uuid: "00000000-0000-0000-0000-000000000000"
+                              style: NONE
+                            public_nick_name: Jane
+                            type: COMPANY
+                          redirect_url: "https://www.bunq.com/?code=<authorization-code>"
+                          type: BUNQ
+                        credential:
+                          id: 3
+                          created: "2026-01-01 12:00:00.000000"
+                          updated: "2026-01-01 12:00:00.000000"
+                          status: PENDING_FIRST_USE
+                          expiry_time: "2026-01-01 12:00:00.000000"
+                          token_value: "<credential-token>"
+                          permitted_device: null
               schema:
                 type: object
                 properties:
@@ -2452,6 +2971,21 @@ paths:
         required: true
         content:
           application/json:
+            examples:
+              close:
+                summary: Close the provision
+                value:
+                  status: CANCELLED
+              token_reset:
+                summary: Ask for a new credential token
+                value:
+                  status: TOKEN_RESET_REQUESTED
+              update_products:
+                summary: Change the products
+                value:
+                  products:
+                  - USER_VERIFIED
+                  - USER_ANONYMOUS_TRANSACTION_AUDIT
             schema:
               type: object
               properties:
@@ -2474,6 +3008,13 @@ paths:
           description: Partner user provision updated successfully
           content:
             application/json:
+              examples:
+                updated:
+                  summary: Provision updated
+                  value:
+                    Response:
+                    - Id:
+                        id: 1
               schema:
                 type: object
                 properties:
@@ -2485,6 +3026,19 @@ paths:
           description: Bad request - the status change or the product change is not allowed
           content:
             application/json:
+              examples:
+                token_reset_company:
+                  summary: Token reset of a company provision
+                  value:
+                    Error:
+                    - error_description: Token reset is not allowed for a partner user provision of user verified type PARTNER_USER_COMPANY.
+                      error_description_translated: Token reset is not allowed for a partner user provision of user verified type PARTNER_USER_COMPANY.
+                cancel_director_company_open:
+                  summary: Close of a director whose company provision is open
+                  value:
+                    Error:
+                    - error_description: "Cancel is not allowed: close the company partner user provision of this director first."
+                      error_description_translated: "Cancel is not allowed: close the company partner user provision of this director first."
               schema:
                 $ref: '#/components/schemas/Error'
 
@@ -2652,6 +3206,13 @@ paths:
         required: true
         content:
           application/json:
+            examples:
+              person:
+                summary: Onboarding of a provisioned person
+                value:
+                  user_status_desired: ACTIVE
+                  user_verification_status_desired: VERIFIED
+                  type: PARTNER_USER_PERSON
             schema:
               type: object
               required:
@@ -2676,6 +3237,13 @@ paths:
           description: User onboarding created successfully
           content:
             application/json:
+              examples:
+                created:
+                  summary: Onboarding created
+                  value:
+                    Response:
+                    - Id:
+                        id: 2
               schema:
                 type: object
                 properties:
@@ -2710,6 +3278,26 @@ paths:
           description: List of user onboardings
           content:
             application/json:
+              examples:
+                company:
+                  summary: "Onboarding of a company, read with the key of its director"
+                  value:
+                    Response:
+                    - UserOnboarding:
+                        id: 2
+                        created: "2026-01-01 12:00:00.000000"
+                        updated: "2026-01-01 12:00:00.000000"
+                        type: PARTNER_USER_COMPANY
+                        user_status_desired: ACTIVE
+                        user_verification_status_desired: NONE
+                        action_required: USER
+                        waiting_type: NONE
+                        waiting_time_message: Check the Home tab for the next step in your verification.
+                        waiting_time_message_translated: Check the Home tab for the next step in your verification.
+                    Pagination:
+                      future_url: "/v1/user/3/user-onboarding?newer_id=1"
+                      newer_url: null
+                      older_url: null
               schema:
                 type: object
                 properties:
@@ -2756,6 +3344,22 @@ paths:
           description: User onboarding details
           content:
             application/json:
+              examples:
+                person:
+                  summary: Onboarding of a provisioned person
+                  value:
+                    Response:
+                    - UserOnboarding:
+                        id: 2
+                        created: "2026-01-01 12:00:00.000000"
+                        updated: "2026-01-01 12:00:00.000000"
+                        type: PARTNER_USER_PERSON
+                        user_status_desired: ACTIVE
+                        user_verification_status_desired: NONE
+                        action_required: NONE
+                        waiting_type: AUTOMATED
+                        waiting_time_message: "Sit tight, nothing to do on your end right now!"
+                        waiting_time_message_translated: "Sit tight, nothing to do on your end right now!"
               schema:
                 type: object
                 properties:
@@ -2798,6 +3402,12 @@ paths:
         required: true
         content:
           application/json:
+            examples:
+              activate:
+                summary: Ask bunq to activate and verify the user
+                value:
+                  user_status_desired: ACTIVE
+                  user_verification_status_desired: VERIFIED
             schema:
               type: object
               properties:
@@ -2828,6 +3438,91 @@ paths:
           description: Bad request - for example, the user must provide more information. error_additional_parameter lists the open steps.
           content:
             application/json:
+              examples:
+                additional_information:
+                  summary: The user must provide more information
+                  description: "error_additional_parameter lists the open steps (all_fulfillment) and the steps that are done (all_fulfillment_fulfilled)."
+                  value:
+                    Error:
+                    - error_description: You need to provide additional information in order to perform this action.
+                      error_description_translated: You need to provide additional information in order to perform this action.
+                      error_additional_parameter:
+                      - AdditionalFulfillmentParameter:
+                          all_fulfillment:
+                          - type: IDENTIFICATION_VERIFICATION
+                            reason: It takes just a few seconds to take a picture and complete your account.
+                            reason_translated: It takes just a few seconds to take a picture and complete your account.
+                            user_id: 1
+                            status: null
+                            time_mandatory: null
+                            all_status_allowed:
+                            - FULFILLED
+                            - IN_PROGRESS
+                            id: null
+                            created_timestamp: null
+                            updated_timestamp: null
+                            user_information_inquiry_id: null
+                          all_fulfillment_fulfilled:
+                          - type: NAME
+                            reason: "Let's make this account truly yours."
+                            reason_translated: "Let's make this account truly yours."
+                            user_id: 1
+                            status: FULFILLED
+                            time_mandatory: null
+                            all_status_allowed:
+                            - FULFILLED
+                            id: 3
+                            created_timestamp: null
+                            updated_timestamp: null
+                            user_information_inquiry_id: null
+                          - type: DATE_OF_BIRTH
+                            reason: "Let's make this account truly yours."
+                            reason_translated: "Let's make this account truly yours."
+                            user_id: 1
+                            status: FULFILLED
+                            time_mandatory: null
+                            all_status_allowed:
+                            - FULFILLED
+                            id: 4
+                            created_timestamp: null
+                            updated_timestamp: null
+                            user_information_inquiry_id: null
+                          - type: ADDRESS_MAIN
+                            reason: ""
+                            reason_translated: ""
+                            user_id: 1
+                            status: FULFILLED
+                            time_mandatory: null
+                            all_status_allowed:
+                            - FULFILLED
+                            id: 5
+                            created_timestamp: null
+                            updated_timestamp: null
+                            user_information_inquiry_id: null
+                          - type: ADDRESS_POSTAL
+                            reason: So we know where to send your card.
+                            reason_translated: So we know where to send your card.
+                            user_id: 1
+                            status: FULFILLED
+                            time_mandatory: null
+                            all_status_allowed:
+                            - FULFILLED
+                            id: 6
+                            created_timestamp: null
+                            updated_timestamp: null
+                            user_information_inquiry_id: null
+                          - type: TERMS_OF_SERVICE
+                            reason: "To continue using bunq without any hassle, please review and accept our updated Terms and Conditions."
+                            reason_translated: "To continue using bunq without any hassle, please review and accept our updated Terms and Conditions."
+                            user_id: 1
+                            status: FULFILLED
+                            time_mandatory: null
+                            all_status_allowed:
+                            - FULFILLED
+                            id: 7
+                            created_timestamp: null
+                            updated_timestamp: null
+                            user_information_inquiry_id: null
               schema:
                 $ref: '#/components/schemas/Error'
 
@@ -2861,6 +3556,16 @@ paths:
         required: true
         content:
           application/json:
+            examples:
+              default:
+                summary: Main address
+                value:
+                  address_main:
+                    street: Examplestraat
+                    house_number: "1"
+                    postal_code: "1000 AA"
+                    city: Amsterdam
+                    country: PL
             schema:
               type: object
               required: [address_main]
@@ -2880,6 +3585,13 @@ paths:
           description: Address saved
           content:
             application/json:
+              examples:
+                default:
+                  summary: Main address saved
+                  value:
+                    Response:
+                    - Id:
+                        id: 2
               schema:
                 type: object
                 properties:
@@ -2887,16 +3599,6 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/IdObject'
-              example:
-                {
-                  "Response": [
-                    {
-                      "Id": {
-                        "id": 1
-                      }
-                    }
-                  ]
-                }
         '400':
           description: Bad request
           content:
@@ -3005,6 +3707,16 @@ paths:
         required: true
         content:
           application/json:
+            examples:
+              default:
+                summary: Postal address
+                value:
+                  address_postal:
+                    street: Examplestraat
+                    house_number: "1"
+                    postal_code: "1000 AA"
+                    city: Amsterdam
+                    country: PL
             schema:
               type: object
               required: [address_postal]
@@ -3024,6 +3736,13 @@ paths:
           description: Address saved
           content:
             application/json:
+              examples:
+                default:
+                  summary: Postal address saved
+                  value:
+                    Response:
+                    - Id:
+                        id: 2
               schema:
                 type: object
                 properties:
@@ -3031,16 +3750,6 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/IdObject'
-              example:
-                {
-                  "Response": [
-                    {
-                      "Id": {
-                        "id": 1
-                      }
-                    }
-                  ]
-                }
         '400':
           description: Bad request
           content:
@@ -3149,6 +3858,14 @@ paths:
         required: true
         content:
           application/json:
+            examples:
+              default:
+                summary: Tax residence
+                value:
+                  tax_resident:
+                  - country: NL
+                    tax_number: "000000000"
+                    status: CONFIRMED
             schema:
               type: object
               required: [tax_resident]
@@ -3167,6 +3884,13 @@ paths:
           description: Tax residence saved
           content:
             application/json:
+              examples:
+                default:
+                  summary: Tax residence saved
+                  value:
+                    Response:
+                    - Id:
+                        id: 2
               schema:
                 type: object
                 properties:
@@ -3174,16 +3898,6 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/IdObject'
-              example:
-                {
-                  "Response": [
-                    {
-                      "Id": {
-                        "id": 1
-                      }
-                    }
-                  ]
-                }
         '400':
           description: Bad request
           content:
@@ -3221,6 +3935,13 @@ paths:
         required: true
         content:
           application/json:
+            examples:
+              default:
+                summary: Nationalities
+                value:
+                  all_nationality:
+                  - NL
+                  - FR
             schema:
               type: object
               required: [all_nationality]
@@ -3235,6 +3956,13 @@ paths:
           description: Nationalities saved
           content:
             application/json:
+              examples:
+                default:
+                  summary: Nationalities saved
+                  value:
+                    Response:
+                    - Id:
+                        id: 1
               schema:
                 type: object
                 properties:
@@ -3242,16 +3970,6 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/IdObject'
-              example:
-                {
-                  "Response": [
-                    {
-                      "Id": {
-                        "id": 1
-                      }
-                    }
-                  ]
-                }
         '400':
           description: Bad request
           content:
@@ -3480,6 +4198,12 @@ paths:
         required: true
         content:
           application/json:
+            examples:
+              incode:
+                summary: Identity verification with Incode
+                value:
+                  purpose: VERIFICATION
+                  provider: INCODE
             schema:
               type: object
               properties:
@@ -3490,6 +4214,13 @@ paths:
           description: Session created
           content:
             application/json:
+              examples:
+                created:
+                  summary: Session created
+                  value:
+                    Response:
+                    - Id:
+                        id: 2
               schema:
                 type: object
                 properties:
@@ -3497,16 +4228,6 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/IdObject'
-              example:
-                {
-                  "Response": [
-                    {
-                      "Id": {
-                        "id": 1
-                      }
-                    }
-                  ]
-                }
         '400':
           description: Bad request
           content:
@@ -3608,6 +4329,24 @@ paths:
           description: Session
           content:
             application/json:
+              examples:
+                created:
+                  summary: "Session in status CREATED, with the token for the Incode SDK"
+                  value:
+                    Response:
+                    - IdentityVerificationSessionIncode:
+                        id: 2
+                        created: "2026-01-01 12:00:00.000000"
+                        updated: "2026-01-01 12:00:00.000000"
+                        purpose: VERIFICATION
+                        applicant_identifier_external: null
+                        session_identifier_external: "00000000-0000-0000-0000-000000000000"
+                        country: NL
+                        status: CREATED
+                        token: "<token>"
+                        url_api: "https://demo-api.incodesmile.com/0/"
+                        should_record_session: true
+                        result: null
               schema:
                 type: object
                 properties:
@@ -3672,6 +4411,11 @@ paths:
         required: true
         content:
           application/json:
+            examples:
+              submit:
+                summary: Submit the session after the Incode flow
+                value:
+                  status: SUBMITTED
             schema:
               type: object
               required: [status]
@@ -3682,6 +4426,13 @@ paths:
           description: Session updated
           content:
             application/json:
+              examples:
+                updated:
+                  summary: Session updated
+                  value:
+                    Response:
+                    - Id:
+                        id: 2
               schema:
                 type: object
                 properties:
@@ -3689,16 +4440,6 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/IdObject'
-              example:
-                {
-                  "Response": [
-                    {
-                      "Id": {
-                        "id": 1
-                      }
-                    }
-                  ]
-                }
         '400':
           description: Bad request
           content:
@@ -3736,6 +4477,14 @@ paths:
         required: true
         content:
           application/json:
+            examples:
+              default:
+                summary: Identity card
+                value:
+                  document_country_of_issuance: PL
+                  document_type: IDENTITY_CARD
+                  document_attachment_id: 2
+                  document_number: "<document-number>"
             schema:
               type: object
               required: [document_type, document_country_of_issuance, document_attachment_id]
@@ -3751,6 +4500,13 @@ paths:
           description: Document linked
           content:
             application/json:
+              examples:
+                default:
+                  summary: Identity card saved
+                  value:
+                    Response:
+                    - Id:
+                        id: 3
               schema:
                 type: object
                 properties:
@@ -3758,16 +4514,6 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/IdObject'
-              example:
-                {
-                  "Response": [
-                    {
-                      "Id": {
-                        "id": 1
-                      }
-                    }
-                  ]
-                }
         '400':
           description: Bad request
           content:
@@ -4007,6 +4753,14 @@ paths:
         required: true
         content:
           application/json:
+            examples:
+              name_and_date_of_birth:
+                summary: Name and date of birth
+                value:
+                  date_of_birth: "1990-01-01"
+                  first_name: Jane
+                  middle_name: M.
+                  last_name: Doe
             schema:
               type: object
               properties:
@@ -4019,6 +4773,13 @@ paths:
           description: User updated
           content:
             application/json:
+              examples:
+                updated:
+                  summary: User updated
+                  value:
+                    Response:
+                    - Id:
+                        id: 1
               schema:
                 type: object
                 properties:
@@ -4026,16 +4787,6 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/IdObject'
-              example:
-                {
-                  "Response": [
-                    {
-                      "Id": {
-                        "id": 1
-                      }
-                    }
-                  ]
-                }
         '400':
           description: Bad request
           content:
@@ -4085,6 +4836,11 @@ paths:
           description: User frozen successfully. The Response array is always empty.
           content:
             application/json:
+              examples:
+                frozen:
+                  summary: User frozen
+                  value:
+                    Response: []
               schema:
                 type: object
                 properties:
@@ -4137,6 +4893,11 @@ paths:
           description: User unfrozen successfully. The Response array is always empty.
           content:
             application/json:
+              examples:
+                unfrozen:
+                  summary: User unfrozen
+                  value:
+                    Response: []
               schema:
                 type: object
                 properties:
