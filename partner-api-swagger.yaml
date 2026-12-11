@@ -1132,6 +1132,36 @@ components:
                 type:
                   type: string
                   example: "STATIC"
+    CardGeneratedCvc2:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 42
+        created:
+          type: string
+          format: date-time
+          example: "2015-06-13 23:19:16.215235"
+        updated:
+          type: string
+          format: date-time
+          example: "2016-06-30 09:12:31.981573"
+        type:
+          type: string
+          enum: [STATIC, GENERATED]
+          example: "STATIC"
+        cvc2:
+          type: string
+          example: "123"
+        status:
+          type: string
+          enum: [AVAILABLE, USED, EXPIRED, BLOCKED]
+          example: "AVAILABLE"
+        expiry_time:
+          type:
+          - string
+          - 'null'
+          example: "2016-06-30 09:12:31.981573"
     CardPrimaryAccountNumber:
       type: object
       properties:
@@ -1193,6 +1223,138 @@ components:
             -----BEGIN PUBLIC KEY-----
             ...
             -----END PUBLIC KEY-----
+    MasterCardAction:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 42
+        created:
+          type: string
+          format: date-time
+          example: "2015-06-13 23:19:16.215235"
+        updated:
+          type: string
+          format: date-time
+          example: "2015-06-30 09:12:31.981573"
+        monetary_account_id:
+          type: integer
+          example: 42
+        card_id:
+          type: integer
+          example: 15
+        amount_local:
+          type: object
+          properties:
+            value:
+              type: string
+              example: "-25.00"
+            currency:
+              type: string
+              example: "EUR"
+        amount_billing:
+          type: object
+          properties:
+            value:
+              type: string
+              example: "-25.00"
+            currency:
+              type: string
+              example: "EUR"
+        amount_original_local:
+          type: object
+          properties:
+            value:
+              type: string
+              example: "-25.00"
+            currency:
+              type: string
+              example: "EUR"
+        amount_original_billing:
+          type: object
+          properties:
+            value:
+              type: string
+              example: "-25.00"
+            currency:
+              type: string
+              example: "EUR"
+        decision:
+          type: string
+          description: Why the transaction was denied, if it was denied, or just ALLOWED.
+          example: "ALLOWED"
+        payment_status:
+          type: string
+          example: "PAYMENT_SUCCESSFUL"
+        decision_description:
+          type: string
+          description: Empty if allowed, otherwise a textual explanation of why it was denied.
+          example: ""
+        description:
+          type: string
+          example: "Groceries"
+        authorisation_status:
+          type: string
+          example: "AUTHORISED"
+        authorisation_type:
+          type: string
+          example: "PAYMENT"
+        pan_entry_mode_user:
+          type: string
+          description: "Can be ATM, ICC, MAGNETIC_STRIPE or E_COMMERCE."
+          example: "E_COMMERCE"
+        settlement_status:
+          type: string
+          example: "CLEARED"
+        clearing_status:
+          type: string
+          example: "FIRST_PRESENTMENT_COMPLETE"
+        city:
+          type: string
+          example: "Amsterdam"
+        alias:
+          type: object
+          description: The monetary account label of the account this action is created for.
+          properties:
+            iban:
+              type: string
+              example: "NL64BUNQ2106619111"
+            display_name:
+              type: string
+              example: "L. Coquille"
+        counterparty_alias:
+          type: object
+          description: The monetary account label of the counterparty.
+          properties:
+            display_name:
+              type: string
+              example: "Merchant Name"
+        label_card:
+          type: object
+          properties:
+            type:
+              type: string
+              example: "MASTERCARD"
+            second_line:
+              type: string
+              example: "Groceries"
+        merchant_id:
+          type: string
+          example: "687555537877464"
+        merchant_category_code:
+          type: string
+          example: "5411"
+        wallet_provider_id:
+          type: string
+          description: "420 = bunq Android app with Tap&Pay; 103 = Apple Pay."
+          example: "103"
+        applied_limit:
+          type: string
+          example: "CARD_LIMIT_PAYMENT"
+        additional_authentication_status:
+          type: string
+          description: The status of the additional authentication (3DS) performed by the user.
+          example: "APPROVED_BY_USER"
     MasterCardIdentityCheckChallengeRequest:
       type: object
       properties:
@@ -5428,6 +5590,85 @@ paths:
                         CardDebit:
                           $ref: '#/components/schemas/Card'
 
+  /user/{userId}/card:
+    get:
+      tags:
+      - Card Management
+      summary: List Cards
+      x-bunq-encryption-required: true
+      x-bunq-in-development: true
+      description: |
+        **In development:** bunq does not serve this endpoint to partners yet.
+
+        Get all cards (credit and debit) available to the user.
+
+        **Device encryption:** bunq always encrypts the response of this endpoint, so the card
+        details reach only the user's device and not your backend.
+        - When you act for a provisioned user, send the user's registered device in
+          `X-Bunq-Device-Uuid`. bunq encrypts the response for that device. Without the header the
+          request gets a 400.
+        - When you read your own card, bunq encrypts the response for your installation key.
+
+        The body on the wire is AES-256-CBC ciphertext. The key, IV and HMAC come in the
+        `X-Bunq-Device-Encryption-*` response headers. After decryption the body has the shape below.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      - $ref: '#/components/parameters/BunqDeviceUuid'
+      responses:
+        '200':
+          description: List of all user cards (encrypted for the device; decrypted shape shown)
+          headers:
+            X-Bunq-Device-Encryption-Key:
+              $ref: '#/components/headers/BunqDeviceEncryptionKey'
+            X-Bunq-Device-Encryption-Iv:
+              $ref: '#/components/headers/BunqDeviceEncryptionIv'
+            X-Bunq-Device-Encryption-Hmac:
+              $ref: '#/components/headers/BunqDeviceEncryptionHmac'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      oneOf:
+                      - type: object
+                        properties:
+                          CardCredit:
+                            $ref: '#/components/schemas/Card'
+                      - type: object
+                        properties:
+                          CardDebit:
+                            $ref: '#/components/schemas/Card'
+                  Pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '400':
+          description: |
+            Bad request. Returned when you act for a user without `X-Bunq-Device-Uuid`
+            ("This endpoint only accepts a call of a registered device."), or with a device that is
+            unknown, deactivated, or registered for another user
+            ("Unable to read the request of this device.").
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
   /user/{userId}/card/{cardId}:
     get:
       tags:
@@ -5506,6 +5747,127 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+    put:
+      tags:
+      - Card Management
+      summary: Update Card
+      x-bunq-encryption-required: true
+      x-bunq-in-development: true
+      description: |
+        **In development:** bunq does not serve this endpoint to partners yet.
+
+        🔒 **Encrypted endpoint** — the request body and response are end-to-end encrypted. See the Encryption section.
+
+        Update card details including PIN code, status, limits, and settings.
+        Can be used to activate cards when they are received.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: cardId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
+      - $ref: '#/components/parameters/BunqClientEncryptionIv'
+      - $ref: '#/components/parameters/BunqClientEncryptionKey'
+      - $ref: '#/components/parameters/BunqClientEncryptionHmac'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pin_code:
+                  type: string
+                  description: The plaintext PIN code (requires encryption)
+                  example: "0461"
+                status:
+                  type: string
+                  enum: [ACTIVE, DEACTIVATED, LOST, STOLEN, CANCELLED]
+                  example: "ACTIVE"
+                  description: |
+                    Card status to set:
+                    - `ACTIVE`: Activate the card
+                    - `DEACTIVATED`: Temporarily deactivate the card
+                    - `LOST`: Report card as lost (permanent)
+                    - `STOLEN`: Report card as stolen (permanent)
+                    - `CANCELLED`: Cancel the card (permanent)
+                card_limit:
+                  type: object
+                  description: Daily spending limit for the card
+                  properties:
+                    value:
+                      type: string
+                      example: "1000.00"
+                    currency:
+                      type: string
+                      example: "EUR"
+                card_limit_atm:
+                  type: object
+                  description: Daily ATM withdrawal limit
+                  properties:
+                    value:
+                      type: string
+                      example: "500.00"
+                    currency:
+                      type: string
+                      example: "EUR"
+                monetary_account_id_fallback:
+                  type: integer
+                  description: ID of fallback account for insufficient balance
+                  example: 42
+                cancellation_reason:
+                  type: string
+                  enum: [FRAUD, LOST, STOLEN, OTHER]
+                  example: "LOST"
+                  description: |
+                    Reason for cancelling card:
+                    - `FRAUD`: Fraudulent activity detected
+                    - `LOST`: Card has been lost
+                    - `STOLEN`: Card has been stolen
+                    - `OTHER`: Other reason
+      responses:
+        '200':
+          description: Card updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      oneOf:
+                      - type: object
+                        properties:
+                          CardCredit:
+                            $ref: '#/components/schemas/Card'
+                      - type: object
+                        properties:
+                          CardDebit:
+                            $ref: '#/components/schemas/Card'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /user/{userId}/card/{cardId}/primary-account-number:
     post:
       tags:
@@ -5577,6 +5939,346 @@ paths:
             ("This endpoint only accepts a call of a registered device."), or with a device that is
             unknown, deactivated, or registered for another user
             ("Unable to read the request of this device.").
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /user/{userId}/card/{cardId}/generated-cvc2:
+    post:
+      tags:
+      - Card Management
+      summary: Create Generated CVC2
+      x-bunq-encryption-required: true
+      x-bunq-in-development: true
+      description: |
+        **In development:** bunq does not serve this endpoint to partners yet.
+
+        🔒 **Encrypted endpoint** — the request body and response are end-to-end encrypted. See the Encryption section.
+
+        Generate a new CVC2 code for a card.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: cardId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
+      - $ref: '#/components/parameters/BunqClientEncryptionIv'
+      - $ref: '#/components/parameters/BunqClientEncryptionKey'
+      - $ref: '#/components/parameters/BunqClientEncryptionHmac'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  enum: [STATIC, GENERATED]
+                  example: "STATIC"
+                  description: The type of generated CVC2.
+      responses:
+        '200':
+          description: Generated CVC2 created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/IdObject'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /user/{userId}/card/{cardId}/generated-cvc2/{generatedCvc2Id}:
+    get:
+      tags:
+      - Card Management
+      summary: Get Generated CVC2 Details
+      x-bunq-encryption-required: true
+      x-bunq-in-development: true
+      description: |
+        **In development:** bunq does not serve this endpoint to partners yet.
+
+        Get the details for a specific generated CVC2 code.
+
+        **Device encryption:** bunq always encrypts the response of this endpoint, so the card
+        details reach only the user's device and not your backend.
+        - When you act for a provisioned user, send the user's registered device in
+          `X-Bunq-Device-Uuid`. bunq encrypts the response for that device. Without the header the
+          request gets a 400.
+        - When you read your own card, bunq encrypts the response for your installation key.
+
+        The body on the wire is AES-256-CBC ciphertext. The key, IV and HMAC come in the
+        `X-Bunq-Device-Encryption-*` response headers. After decryption the body has the shape below.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: cardId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: generatedCvc2Id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      - $ref: '#/components/parameters/BunqDeviceUuid'
+      responses:
+        '200':
+          description: Generated CVC2 details (encrypted for the device; decrypted shape shown)
+          headers:
+            X-Bunq-Device-Encryption-Key:
+              $ref: '#/components/headers/BunqDeviceEncryptionKey'
+            X-Bunq-Device-Encryption-Iv:
+              $ref: '#/components/headers/BunqDeviceEncryptionIv'
+            X-Bunq-Device-Encryption-Hmac:
+              $ref: '#/components/headers/BunqDeviceEncryptionHmac'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        CardGeneratedCvc2:
+                          $ref: '#/components/schemas/CardGeneratedCvc2'
+        '400':
+          description: |
+            Bad request. Returned when you act for a user without `X-Bunq-Device-Uuid`
+            ("This endpoint only accepts a call of a registered device."), or with a device that is
+            unknown, deactivated, or registered for another user
+            ("Unable to read the request of this device.").
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      tags:
+      - Card Management
+      summary: Update Generated CVC2
+      x-bunq-encryption-required: true
+      x-bunq-in-development: true
+      description: |
+        **In development:** bunq does not serve this endpoint to partners yet.
+
+        🔒 **Encrypted endpoint** — the request body and response are end-to-end encrypted. See the Encryption section.
+
+        Update a generated CVC2 code for a card.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: cardId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: generatedCvc2Id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
+      - $ref: '#/components/parameters/BunqClientEncryptionIv'
+      - $ref: '#/components/parameters/BunqClientEncryptionKey'
+      - $ref: '#/components/parameters/BunqClientEncryptionHmac'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  enum: [STATIC, GENERATED]
+                  example: "STATIC"
+                  description: The type of generated CVC2.
+      responses:
+        '200':
+          description: Generated CVC2 updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/IdObject'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /user/{userId}/monetary-account/{accountId}/mastercard-action:
+    get:
+      tags:
+      - Card Management
+      summary: List Mastercard Actions
+      x-bunq-in-development: true
+      description: |
+        **In development:** bunq does not serve this endpoint to partners yet.
+
+        List the card transactions (Mastercard actions) for a monetary account.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      responses:
+        '200':
+          description: List of card transactions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        MasterCardAction:
+                          $ref: '#/components/schemas/MasterCardAction'
+                  Pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /user/{userId}/monetary-account/{accountId}/mastercard-action/{mastercardActionId}:
+    get:
+      tags:
+      - Card Management
+      summary: Get Mastercard Action Details
+      x-bunq-in-development: true
+      description: |
+        **In development:** bunq does not serve this endpoint to partners yet.
+
+        Get the details of a specific card transaction.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: mastercardActionId
+        in: path
+        required: true
+        schema:
+          type: integer
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      responses:
+        '200':
+          description: Card transaction details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        MasterCardAction:
+                          $ref: '#/components/schemas/MasterCardAction'
+        '400':
+          description: Bad request
           content:
             application/json:
               schema:
