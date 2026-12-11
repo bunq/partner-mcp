@@ -5447,8 +5447,6 @@ paths:
       x-bunq-encryption-required: true
       x-bunq-in-development: true
       description: |
-        **In development:** bunq does not serve this endpoint to partners yet.
-
         Get all cards (credit and debit) available to the user.
 
         **Device encryption:** bunq always encrypts the response of this endpoint, so the card
@@ -5603,8 +5601,6 @@ paths:
       x-bunq-encryption-required: true
       x-bunq-in-development: true
       description: |
-        **In development:** bunq does not serve this endpoint to partners yet.
-
         🔒 **Encrypted endpoint** — the request body and response are end-to-end encrypted. See the Encryption section.
 
         Update card details including PIN code, status, limits, and settings.
@@ -5801,8 +5797,6 @@ paths:
       x-bunq-encryption-required: true
       x-bunq-in-development: true
       description: |
-        **In development:** bunq does not serve this endpoint to partners yet.
-
         🔒 **Encrypted endpoint** — the request body and response are end-to-end encrypted. See the Encryption section.
 
         Generate a new CVC2 code for a card.
@@ -5871,8 +5865,6 @@ paths:
       x-bunq-encryption-required: true
       x-bunq-in-development: true
       description: |
-        **In development:** bunq does not serve this endpoint to partners yet.
-
         Get the details for a specific generated CVC2 code.
 
         **Device encryption:** bunq always encrypts the response of this endpoint, so the card
@@ -5951,8 +5943,6 @@ paths:
       x-bunq-encryption-required: true
       x-bunq-in-development: true
       description: |
-        **In development:** bunq does not serve this endpoint to partners yet.
-
         🔒 **Encrypted endpoint** — the request body and response are end-to-end encrypted. See the Encryption section.
 
         Update a generated CVC2 code for a card.
@@ -6025,8 +6015,6 @@ paths:
       summary: List Mastercard Actions
       x-bunq-in-development: true
       description: |
-        **In development:** bunq does not serve this endpoint to partners yet.
-
         List the card transactions (Mastercard actions) for a monetary account.
       security:
       - SessionAuth: []
@@ -6081,8 +6069,6 @@ paths:
       summary: Get Mastercard Action Details
       x-bunq-in-development: true
       description: |
-        **In development:** bunq does not serve this endpoint to partners yet.
-
         Get the details of a specific card transaction.
       security:
       - SessionAuth: []
