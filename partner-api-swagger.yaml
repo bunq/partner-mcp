@@ -181,53 +181,6 @@ components:
           type: string
           format: uri
           example: "https://example.com/callback"
-    OauthRequest:
-      type: object
-      properties:
-        uuid:
-          type: string
-          format: uuid
-          example: "00000000-0000-0000-0000-000000000000"
-        created:
-          type: string
-          example: "2026-01-01 12:00:00.000000"
-        updated:
-          type: string
-          example: "2026-01-01 12:00:00.000000"
-        oauth_client_id:
-          type: integer
-          description: The ID of the OAuth client that asks for the access.
-          example: 2
-        oauth_client_display_name:
-          type:
-          - string
-          - 'null'
-          description: The display name of the OAuth client.
-        response_type:
-          type: string
-          example: "code"
-        callback_url:
-          type: string
-          example: "https://www.bunq.com/"
-        status:
-          enum: [PENDING, ACCEPTED, REJECTED, CANCELLED, EXPIRED]
-          type: string
-          example: "ACCEPTED"
-        state:
-          type:
-          - string
-          - 'null'
-        authorization_code:
-          type: string
-          example: "<authorization-code>"
-        user_alias_created:
-          $ref: '#/components/schemas/UserLabel'
-        redirect_url:
-          type: string
-          example: "https://www.bunq.com/?code=<authorization-code>"
-        type:
-          type: string
-          example: "BUNQ"
     UserCredential:
       type: object
       properties:
@@ -816,7 +769,7 @@ components:
             - `NONE`: No step is open. Set after a token reset, after a close, and when the user becomes active.
             - `PENDING_PROCESS_USER`: Step 1: bunq creates the user.
             - `PENDING_PROCESS_RELATION_USER`: Step 2: bunq links the user to your company.
-            - `PENDING_PROCESS_OAUTH_REQUEST`: Step 3: bunq creates the API access that the user grants to you, and the credential. A company skips this step.
+            - `PENDING_PROCESS_OAUTH_REQUEST`: bunq finishes the internal access setup. You do not need to act.
             - `PENDING_PROCESS_USER_ONBOARDING`: Step 4: the status is ACTIVE. You must complete the onboarding of the user.
             - `PENDING_PROCESS_CLOSURE`: bunq is closing the provision after your close request.
             - `PENDING_PROCESS_TOKEN_RESET`: bunq is creating a new credential token after your reset request.
@@ -841,11 +794,6 @@ components:
           description: The label of the provisioned user. Null until bunq created the user.
           anyOf:
           - $ref: '#/components/schemas/UserLabel'
-          - type: 'null'
-        oauth_request:
-          description: The OAuth request from the user to you. Null until bunq created it. Always null for a company (PARTNER_USER_COMPANY).
-          anyOf:
-          - $ref: '#/components/schemas/OauthRequest'
           - type: 'null'
         credential:
           description: The credential of the user API key. Null until bunq created it, and null again while a token reset runs. Always null for a company (PARTNER_USER_COMPANY).
@@ -2731,7 +2679,6 @@ paths:
                         products:
                         - USER_VERIFIED
                         label_user: null
-                        oauth_request: null
                         credential: null
                 company:
                   summary: "Company: provision created"
@@ -2748,7 +2695,6 @@ paths:
                         products:
                         - USER_VERIFIED
                         label_user: null
-                        oauth_request: null
                         credential: null
               schema:
                 type: object
@@ -2867,7 +2813,6 @@ paths:
                         products:
                         - USER_VERIFIED
                         label_user: null
-                        oauth_request: null
                         credential: null
                 created_pending_process_relation_user:
                   summary: "CREATED / PENDING_PROCESS_RELATION_USER: bunq links the user to you"
@@ -2901,10 +2846,9 @@ paths:
                             style: NONE
                           public_nick_name: Jane
                           type: PERSON
-                        oauth_request: null
                         credential: null
                 created_pending_process_oauth_request:
-                  summary: "CREATED / PENDING_PROCESS_OAUTH_REQUEST: bunq creates the OAuth request and the credential"
+                  summary: "CREATED / PENDING_PROCESS_OAUTH_REQUEST: bunq finishes the internal access setup"
                   value:
                     Response:
                     - PartnerUserProvision:
@@ -2935,7 +2879,6 @@ paths:
                             style: NONE
                           public_nick_name: Jane
                           type: PERSON
-                        oauth_request: null
                         credential: null
                 active_pending_process_user_onboarding:
                   summary: "ACTIVE / PENDING_PROCESS_USER_ONBOARDING: the credential token is ready, complete the onboarding"
@@ -2969,37 +2912,6 @@ paths:
                             style: NONE
                           public_nick_name: Jane
                           type: PERSON
-                        oauth_request:
-                          uuid: "00000000-0000-0000-0000-000000000000"
-                          created: "2026-01-01 12:00:00.000000"
-                          updated: "2026-01-01 12:00:00.000000"
-                          oauth_client_id: 2
-                          oauth_client_display_name: null
-                          response_type: code
-                          callback_url: "https://www.bunq.com/"
-                          status: ACCEPTED
-                          state: null
-                          authorization_code: "<authorization-code>"
-                          user_alias_created:
-                            uuid: "00000000-0000-0000-0000-000000000000"
-                            display_name: Jane Doe
-                            country: "000"
-                            avatar:
-                              uuid: "00000000-0000-0000-0000-000000000000"
-                              image:
-                              - attachment_public_uuid: "00000000-0000-0000-0000-000000000000"
-                                height: 126
-                                width: 200
-                                content_type: "image/jpeg"
-                                urls:
-                                - type: ORIGINAL
-                                  url: "<avatar-url>"
-                              anchor_uuid: "00000000-0000-0000-0000-000000000000"
-                              style: NONE
-                            public_nick_name: Jane
-                            type: COMPANY
-                          redirect_url: "https://www.bunq.com/?code=<authorization-code>"
-                          type: BUNQ
                         credential:
                           id: 3
                           created: "2026-01-01 12:00:00.000000"
@@ -3009,7 +2921,7 @@ paths:
                           token_value: "<credential-token>"
                           permitted_device: null
                 company_active_pending_process_user_onboarding:
-                  summary: "Company: ACTIVE / PENDING_PROCESS_USER_ONBOARDING, without OAuth request or credential"
+                  summary: "Company: ACTIVE / PENDING_PROCESS_USER_ONBOARDING, without credential"
                   value:
                     Response:
                     - PartnerUserProvision:
@@ -3040,7 +2952,6 @@ paths:
                             style: NONE
                           public_nick_name: Jane
                           type: COMPANY
-                        oauth_request: null
                         credential: null
                 token_reset_requested:
                   summary: "TOKEN_RESET_REQUESTED / PENDING_PROCESS_TOKEN_RESET: the old credential is removed"
@@ -3074,37 +2985,6 @@ paths:
                             style: NONE
                           public_nick_name: Jane
                           type: PERSON
-                        oauth_request:
-                          uuid: "00000000-0000-0000-0000-000000000000"
-                          created: "2026-01-01 12:00:00.000000"
-                          updated: "2026-01-01 12:00:00.000000"
-                          oauth_client_id: 2
-                          oauth_client_display_name: null
-                          response_type: code
-                          callback_url: "https://www.bunq.com/"
-                          status: ACCEPTED
-                          state: null
-                          authorization_code: "<authorization-code>"
-                          user_alias_created:
-                            uuid: "00000000-0000-0000-0000-000000000000"
-                            display_name: Jane Doe
-                            country: "000"
-                            avatar:
-                              uuid: "00000000-0000-0000-0000-000000000000"
-                              image:
-                              - attachment_public_uuid: "00000000-0000-0000-0000-000000000000"
-                                height: 126
-                                width: 200
-                                content_type: "image/jpeg"
-                                urls:
-                                - type: ORIGINAL
-                                  url: "<avatar-url>"
-                              anchor_uuid: "00000000-0000-0000-0000-000000000000"
-                              style: NONE
-                            public_nick_name: Jane
-                            type: COMPANY
-                          redirect_url: "https://www.bunq.com/?code=<authorization-code>"
-                          type: BUNQ
                         credential: null
                 token_reset_done:
                   summary: "ACTIVE / NONE after a token reset: the new credential token is ready"
@@ -3138,37 +3018,6 @@ paths:
                             style: NONE
                           public_nick_name: Jane
                           type: PERSON
-                        oauth_request:
-                          uuid: "00000000-0000-0000-0000-000000000000"
-                          created: "2026-01-01 12:00:00.000000"
-                          updated: "2026-01-01 12:00:00.000000"
-                          oauth_client_id: 2
-                          oauth_client_display_name: null
-                          response_type: code
-                          callback_url: "https://www.bunq.com/"
-                          status: ACCEPTED
-                          state: null
-                          authorization_code: "<authorization-code>"
-                          user_alias_created:
-                            uuid: "00000000-0000-0000-0000-000000000000"
-                            display_name: Jane Doe
-                            country: "000"
-                            avatar:
-                              uuid: "00000000-0000-0000-0000-000000000000"
-                              image:
-                              - attachment_public_uuid: "00000000-0000-0000-0000-000000000000"
-                                height: 126
-                                width: 200
-                                content_type: "image/jpeg"
-                                urls:
-                                - type: ORIGINAL
-                                  url: "<avatar-url>"
-                              anchor_uuid: "00000000-0000-0000-0000-000000000000"
-                              style: NONE
-                            public_nick_name: Jane
-                            type: COMPANY
-                          redirect_url: "https://www.bunq.com/?code=<authorization-code>"
-                          type: BUNQ
                         credential:
                           id: 3
                           created: "2026-01-01 12:00:00.000000"
@@ -9426,15 +9275,6 @@ webhooks:
                               type: string
                               enum: [NONE, USER, SYSTEM]
                               example: "NONE"
-                            oauth_request:
-                              type: object
-                              properties:
-                                id:
-                                  type: integer
-                                  example: 456
-                                status:
-                                  type: string
-                                  example: "PENDING"
       responses:
         '200':
           description: Webhook received successfully
