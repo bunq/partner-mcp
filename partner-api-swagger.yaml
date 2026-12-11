@@ -76,7 +76,7 @@ components:
       type: apiKey
       in: header
       name: X-Bunq-Client-Signature
-      description: HMAC-SHA256 signature of request body using private key
+      description: Base64 RSA-SHA256 (PKCS#1 v1.5) signature of the request body, made with your installation private key. Required on calls that create a payment. bunq can also require it on POST /session-server.
 
   schemas:
     Id:
@@ -1594,13 +1594,27 @@ components:
       schema:
         type: string
         description: Session token from POST /session-server
+    BunqClientAuthenticationInstallation:
+      name: X-Bunq-Client-Authentication
+      in: header
+      required: true
+      schema:
+        type: string
+        description: Installation token from POST /installation. Use it only on POST /device-server and POST /session-server.
     BunqClientSignature:
+      name: X-Bunq-Client-Signature
+      in: header
+      required: false
+      schema:
+        type: string
+        description: Base64 RSA-SHA256 (PKCS#1 v1.5) signature of the request body, made with your installation private key. Not required on this call. If you send it, bunq checks it.
+    BunqClientSignatureRequired:
       name: X-Bunq-Client-Signature
       in: header
       required: true
       schema:
         type: string
-        description: HMAC-SHA256 signature of request
+        description: Base64 RSA-SHA256 (PKCS#1 v1.5) signature of the request body, made with your installation private key. Required on this call. Without a valid signature, bunq refuses the call with HTTP 466.
     BunqClientEncryptionIv:
       name: X-Bunq-Client-Encryption-Iv
       in: header
@@ -1724,10 +1738,6 @@ paths:
         $ref: '#/components/parameters/BunqGeolocation'
       - &id006
         $ref: '#/components/parameters/BunqClientRequestId'
-      - &id007
-        $ref: '#/components/parameters/BunqClientAuthentication'
-      - &id008
-        $ref: '#/components/parameters/BunqClientSignature'
       requestBody:
         required: true
         content:
@@ -1814,8 +1824,10 @@ paths:
       - *id004
       - *id005
       - *id006
-      - *id007
-      - *id008
+      - &id007
+        $ref: '#/components/parameters/BunqClientAuthentication'
+      - &id008
+        $ref: '#/components/parameters/BunqClientSignature'
       responses:
         '200':
           description: Installation details
@@ -1850,7 +1862,7 @@ paths:
       - *id004
       - *id005
       - *id006
-      - *id007
+      - $ref: '#/components/parameters/BunqClientAuthenticationInstallation'
       - *id008
       requestBody:
         required: true
@@ -1955,6 +1967,8 @@ paths:
         Session expires based on your auto-logout setting (default: 1 week).
 
         **Note**: IP address must match the one bound to your API key.
+
+        Send the installation token in `X-Bunq-Client-Authentication`. Sign this call: bunq can require the signature on session creation, and it always checks a signature that you send.
       security:
       - InstallationAuth: []
       - ClientSignature: []
@@ -1965,7 +1979,7 @@ paths:
       - *id004
       - *id005
       - *id006
-      - *id007
+      - $ref: '#/components/parameters/BunqClientAuthenticationInstallation'
       - *id008
       requestBody:
         required: true
@@ -5794,7 +5808,7 @@ paths:
       - *id005
       - *id006
       - *id007
-      - *id008
+      - $ref: '#/components/parameters/BunqClientSignatureRequired'
       - $ref: '#/components/parameters/BunqClientIdempotencyKey'
       - $ref: '#/components/parameters/BunqDeviceUuidSignature'
       - $ref: '#/components/parameters/BunqDeviceTimestamp'
