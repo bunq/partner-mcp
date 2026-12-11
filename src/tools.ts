@@ -34,56 +34,6 @@ export const TOOLS = [
     inputSchema: { type: "object", properties: {}, required: [] },
   },
 
-  // ── OAuth Client ─────────────────────────────────────────────────────────────
-  {
-    name: "create_oauth_client",
-    description:
-      "Creates a new OAuth client for the partner account. Required before provisioning any users.",
-    inputSchema: { type: "object", properties: {}, required: [] },
-  },
-  {
-    name: "list_oauth_clients",
-    description: "Lists all OAuth clients for the partner account.",
-    inputSchema: { type: "object", properties: {}, required: [] },
-  },
-  {
-    name: "get_oauth_client",
-    description: "Gets details (client_id, secret, callback URLs) for a specific OAuth client.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        oauth_client_id: { type: "number", description: "ID of the OAuth client." },
-      },
-      required: ["oauth_client_id"],
-    },
-  },
-  {
-    name: "register_oauth_callback_url",
-    description: "Registers an OAuth callback URL for a specific OAuth client.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        oauth_client_id: { type: "number", description: "ID of the OAuth client." },
-        url: { type: "string", description: "HTTPS callback URL to register." },
-      },
-      required: ["oauth_client_id", "url"],
-    },
-  },
-
-  {
-    name: "update_oauth_client",
-    description:
-      "Activates or cancels one of your OAuth clients.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        oauth_client_id: { type: "number", description: "ID of the OAuth client." },
-        status: { type: "string", enum: ["ACTIVE", "CANCELLED"], description: "New status of the OAuth client." },
-      },
-      required: ["oauth_client_id", "status"],
-    },
-  },
-
   // ── Partner User Provision ───────────────────────────────────────────────────
   {
     name: "create_provision",

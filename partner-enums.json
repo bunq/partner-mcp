@@ -68,28 +68,6 @@
     {
       "path": "/partner-user-provision",
       "direction": "response",
-      "field": "oauth_request.status",
-      "values": [
-        {
-          "value": "PENDING"
-        },
-        {
-          "value": "ACCEPTED"
-        },
-        {
-          "value": "REJECTED"
-        },
-        {
-          "value": "CANCELLED"
-        },
-        {
-          "value": "EXPIRED"
-        }
-      ]
-    },
-    {
-      "path": "/partner-user-provision",
-      "direction": "response",
       "field": "status",
       "values": [
         {
@@ -1446,34 +1424,6 @@
         },
         {
           "value": "DEPOSIT"
-        }
-      ]
-    },
-    {
-      "path": "/user/{id}/oauth-client",
-      "direction": "request",
-      "field": "status",
-      "values": [
-        {
-          "value": "ACTIVE"
-        },
-        {
-          "value": "CANCELLED"
-        }
-      ]
-    },
-    {
-      "path": "/user/{id}/oauth-client",
-      "direction": "response",
-      "field": "status",
-      "values": [
-        {
-          "value": "ACTIVE",
-          "description": "Client is active and operational"
-        },
-        {
-          "value": "CANCELLED",
-          "description": "Client has been cancelled"
         }
       ]
     },
