@@ -262,6 +262,71 @@ components:
           - object
           - 'null'
           description: When the status is ACTIVE, the device that can use the credential.
+    IdentityVerificationResult:
+      type: object
+      description: The result of the identity verification of a user. Null on the session until bunq processed the session.
+      properties:
+        id:
+          type: integer
+          example: 3
+        created:
+          type: string
+          example: "2026-01-01 12:00:00.000000"
+        updated:
+          type: string
+          example: "2026-01-01 12:00:00.000000"
+        user_id:
+          type: integer
+          description: The ID of the user that this result refers to.
+          example: 1
+        purpose:
+          type: string
+          description: The purpose of the identity check.
+          enum: [VERIFICATION, REACTIVATION, GINMON_ONBOARDING, GINMON_ONBOARDING_GERMANY, KRAKEN_ONBOARDING, DOCUMENT_RENEWAL, DOCUMENT_SIGNATURE, WATCHLIST, DOCUMENT_PASSPORT, DOCUMENT_VERIFICATION_MINOR, VERIFICATION_AES, DOCUMENT_SIGNATURE_AES, DOCUMENT_LEGAL_NAME_CHANGE, IDENTIFICATION_DOCUMENT_EXPIRY_RENEWAL, UBO_IDENTIFICATION, IDENTIFICATION_DOCUMENT_NFC, CURRENCY_CLOUD_ONBOARDING, UBO_IDENTIFICATION_AES, OFFBOARDING_APPEAL]
+          example: "VERIFICATION"
+        provider:
+          type: string
+          description: The provider of the identity check.
+          enum: [ONFIDO, IDNOW, INCODE]
+          example: "INCODE"
+        result:
+          type: string
+          description: The result of the identity check. APPROVED_MANUAL and DENIED_MANUAL are set after a manual review.
+          enum: [APPROVED, MANUAL_REVIEW, DENIED, FAILED, APPROVED_MANUAL, DENIED_MANUAL]
+          example: "APPROVED"
+        identity_verification_session_id:
+          type: integer
+          description: The ID of the identity verification session.
+          example: 2
+        all_attachment:
+          type: array
+          description: The attachments of the identity verification, for example the document photos.
+          items:
+            type: object
+            properties:
+              AttachmentUser:
+                type: object
+                properties:
+                  id: {type: integer, example: 4}
+                  created: {type: string, example: "2026-01-01 12:00:00.000000"}
+                  updated: {type: string, example: "2026-01-01 12:00:00.000000"}
+                  attachment:
+                    type: object
+                    properties:
+                      description: {type: string, description: The description of the attachment.}
+                      content_type: {type: string, example: "image/jpeg"}
+                      urls:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            type: {type: string, example: "ORIGINAL"}
+                            url: {type: string, description: The URL where the attachment can be downloaded.}
+        all_fail_reason:
+          type: array
+          description: The reasons why the identity verification failed. Empty when the result is APPROVED.
+          items:
+            type: string
     Pagination:
       type: object
       properties:
@@ -4303,7 +4368,10 @@ paths:
                             token: {type: string, description: Incode session token for the SDK.}
                             url_api: {type: string, example: "https://demo-api.incodesmile.com/0/"}
                             should_record_session: {type: boolean, example: true}
-                            result: {type: [string, 'null']}
+                            result:
+                              anyOf:
+                              - $ref: '#/components/schemas/IdentityVerificationResult'
+                              - type: 'null'
         '400':
           description: Bad request
           content:
@@ -4365,6 +4433,43 @@ paths:
                         url_api: "https://demo-api.incodesmile.com/0/"
                         should_record_session: true
                         result: null
+                processed:
+                  summary: "Session in status PROCESSED, with the identity verification result"
+                  value:
+                    Response:
+                    - IdentityVerificationSessionIncode:
+                        id: 2
+                        created: "2026-01-01 12:00:00.000000"
+                        updated: "2026-01-01 12:00:00.000000"
+                        purpose: VERIFICATION
+                        applicant_identifier_external: null
+                        session_identifier_external: "00000000-0000-0000-0000-000000000000"
+                        country: NL
+                        status: PROCESSED
+                        token: "<token>"
+                        url_api: "https://demo-api.incodesmile.com/0/"
+                        should_record_session: true
+                        result:
+                          id: 3
+                          created: "2026-01-01 12:00:00.000000"
+                          updated: "2026-01-01 12:00:00.000000"
+                          user_id: 1
+                          purpose: VERIFICATION
+                          provider: INCODE
+                          result: APPROVED
+                          identity_verification_session_id: 2
+                          all_attachment:
+                          - AttachmentUser:
+                              id: 4
+                              created: "2026-01-01 12:00:00.000000"
+                              updated: "2026-01-01 12:00:00.000000"
+                              attachment:
+                                description: "Front of the identity document"
+                                content_type: "image/jpeg"
+                                urls:
+                                - type: ORIGINAL
+                                  url: "https://example.com/attachment/4"
+                          all_fail_reason: []
               schema:
                 type: object
                 properties:
@@ -4387,7 +4492,10 @@ paths:
                             token: {type: string, description: Incode session token for the SDK.}
                             url_api: {type: string, example: "https://demo-api.incodesmile.com/0/"}
                             should_record_session: {type: boolean, example: true}
-                            result: {type: [string, 'null']}
+                            result:
+                              anyOf:
+                              - $ref: '#/components/schemas/IdentityVerificationResult'
+                              - type: 'null'
         '400':
           description: Bad request
           content:
