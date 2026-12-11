@@ -1544,8 +1544,8 @@ components:
       description: |
         Device signature. Required when you pay or answer a 3DS challenge for a provisioned user.
         Not needed when you pay from your own account. The current time as Unix seconds. bunq
-        accepts it from 15 seconds in the past to 5 seconds in the future. Send it together with `X-Bunq-Device-Uuid` and
-        `X-Bunq-Device-Signature`.
+        accepts it from 15 seconds in the past to 5 seconds in the future. Send it together with
+        `X-Bunq-Device-Uuid` and `X-Bunq-Device-Signature`.
       schema:
         type: string
         example: "1762423200"
@@ -1556,8 +1556,8 @@ components:
       description: |
         Device signature. Required when you pay or answer a 3DS challenge for a provisioned user.
         Not needed when you pay from your own account. Base64 signature with SHA-256, made with
-        the device's private key on the user's device: `SHA256withRSA` (PKCS#1 v1.5) for an RSA device key, or
-        `SHA256withECDSA` (DER-encoded) for an elliptic curve device key. Signed string:
+        the device's private key on the user's device: `SHA256withRSA` (PKCS#1 v1.5) for an RSA
+        device key, or `SHA256withECDSA` (DER-encoded) for an elliptic curve device key. Signed string:
         `<X-Bunq-Device-Uuid>` + `\n` + `<X-Bunq-Device-Timestamp>` + `\n` + `<request body>`.
         The body must be byte-identical to the body you send.
       schema:
