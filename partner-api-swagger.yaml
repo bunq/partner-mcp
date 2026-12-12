@@ -2567,6 +2567,77 @@ paths:
           content:
             application/json:
               examples:
+                active_pending_process_user_onboarding:
+                  summary: "ACTIVE / PENDING_PROCESS_USER_ONBOARDING: the credential token is ready, complete the onboarding"
+                  value:
+                    Response:
+                    - PartnerUserProvision:
+                        id: 1
+                        created: "2026-01-01 12:00:00.000000"
+                        updated: "2026-01-01 12:00:00.000000"
+                        external_uuid: "00000000-0000-0000-0000-000000000000"
+                        status: ACTIVE
+                        sub_status: PENDING_PROCESS_USER_ONBOARDING
+                        action_required: USER
+                        products:
+                        - USER_VERIFIED
+                        label_user:
+                          uuid: "00000000-0000-0000-0000-000000000000"
+                          display_name: Jane Doe
+                          country: NL
+                          avatar:
+                            uuid: "00000000-0000-0000-0000-000000000000"
+                            image:
+                            - attachment_public_uuid: "00000000-0000-0000-0000-000000000000"
+                              height: 126
+                              width: 200
+                              content_type: "image/jpeg"
+                              urls:
+                              - type: ORIGINAL
+                                url: "<avatar-url>"
+                            anchor_uuid: "00000000-0000-0000-0000-000000000000"
+                            style: NONE
+                          public_nick_name: Jane
+                          type: PERSON
+                        oauth_request:
+                          uuid: "00000000-0000-0000-0000-000000000000"
+                          created: "2026-01-01 12:00:00.000000"
+                          updated: "2026-01-01 12:00:00.000000"
+                          oauth_client_id: 2
+                          oauth_client_display_name: null
+                          response_type: code
+                          callback_url: "https://www.bunq.com/"
+                          status: ACCEPTED
+                          state: null
+                          authorization_code: "<authorization-code>"
+                          user_alias_created:
+                            uuid: "00000000-0000-0000-0000-000000000000"
+                            display_name: Jane Doe
+                            country: "000"
+                            avatar:
+                              uuid: "00000000-0000-0000-0000-000000000000"
+                              image:
+                              - attachment_public_uuid: "00000000-0000-0000-0000-000000000000"
+                                height: 126
+                                width: 200
+                                content_type: "image/jpeg"
+                                urls:
+                                - type: ORIGINAL
+                                  url: "<avatar-url>"
+                              anchor_uuid: "00000000-0000-0000-0000-000000000000"
+                              style: NONE
+                            public_nick_name: Jane
+                            type: COMPANY
+                          redirect_url: "https://www.bunq.com/?code=<authorization-code>"
+                          type: BUNQ
+                        credential:
+                          id: 3
+                          created: "2026-01-01 12:00:00.000000"
+                          updated: "2026-01-01 12:00:00.000000"
+                          status: PENDING_FIRST_USE
+                          expiry_time: "2026-01-01 12:00:00.000000"
+                          token_value: "<credential-token>"
+                          permitted_device: null
                 created_pending_process_user:
                   summary: "CREATED / PENDING_PROCESS_USER: bunq creates the user"
                   value:
@@ -2652,77 +2723,6 @@ paths:
                           type: PERSON
                         oauth_request: null
                         credential: null
-                active_pending_process_user_onboarding:
-                  summary: "ACTIVE / PENDING_PROCESS_USER_ONBOARDING: the credential token is ready, complete the onboarding"
-                  value:
-                    Response:
-                    - PartnerUserProvision:
-                        id: 1
-                        created: "2026-01-01 12:00:00.000000"
-                        updated: "2026-01-01 12:00:00.000000"
-                        external_uuid: "00000000-0000-0000-0000-000000000000"
-                        status: ACTIVE
-                        sub_status: PENDING_PROCESS_USER_ONBOARDING
-                        action_required: USER
-                        products:
-                        - USER_VERIFIED
-                        label_user:
-                          uuid: "00000000-0000-0000-0000-000000000000"
-                          display_name: Jane Doe
-                          country: NL
-                          avatar:
-                            uuid: "00000000-0000-0000-0000-000000000000"
-                            image:
-                            - attachment_public_uuid: "00000000-0000-0000-0000-000000000000"
-                              height: 126
-                              width: 200
-                              content_type: "image/jpeg"
-                              urls:
-                              - type: ORIGINAL
-                                url: "<avatar-url>"
-                            anchor_uuid: "00000000-0000-0000-0000-000000000000"
-                            style: NONE
-                          public_nick_name: Jane
-                          type: PERSON
-                        oauth_request:
-                          uuid: "00000000-0000-0000-0000-000000000000"
-                          created: "2026-01-01 12:00:00.000000"
-                          updated: "2026-01-01 12:00:00.000000"
-                          oauth_client_id: 2
-                          oauth_client_display_name: null
-                          response_type: code
-                          callback_url: "https://www.bunq.com/"
-                          status: ACCEPTED
-                          state: null
-                          authorization_code: "<authorization-code>"
-                          user_alias_created:
-                            uuid: "00000000-0000-0000-0000-000000000000"
-                            display_name: Jane Doe
-                            country: "000"
-                            avatar:
-                              uuid: "00000000-0000-0000-0000-000000000000"
-                              image:
-                              - attachment_public_uuid: "00000000-0000-0000-0000-000000000000"
-                                height: 126
-                                width: 200
-                                content_type: "image/jpeg"
-                                urls:
-                                - type: ORIGINAL
-                                  url: "<avatar-url>"
-                              anchor_uuid: "00000000-0000-0000-0000-000000000000"
-                              style: NONE
-                            public_nick_name: Jane
-                            type: COMPANY
-                          redirect_url: "https://www.bunq.com/?code=<authorization-code>"
-                          type: BUNQ
-                        credential:
-                          id: 3
-                          created: "2026-01-01 12:00:00.000000"
-                          updated: "2026-01-01 12:00:00.000000"
-                          status: PENDING_FIRST_USE
-                          expiry_time: "2026-01-01 12:00:00.000000"
-                          token_value: "<credential-token>"
-                          permitted_device: null
                 company_active_pending_process_user_onboarding:
                   summary: "Company: ACTIVE / PENDING_PROCESS_USER_ONBOARDING, without OAuth request or credential"
                   value:
