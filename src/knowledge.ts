@@ -33,6 +33,12 @@ Devices
 Compliance
 - list_user_inquiries and get_user_inquiry show what compliance asks; answer each entry with respond_to_inquiry_entry, and attach files with upload_attachment.
 
+Webhooks
+- set_notification_filters sets the webhook URLs of a user. It replaces the full list: call list_notification_filters first and send every filter that you want to keep.
+- For the webhooks of a provisioned user, user_id is the user_api_key_id that create_user_session returns. For your own webhooks, for example PARTNER_USER_PROVISION, user_id is your partner user id.
+- Each filter has one category. The webhooks section of bunq://spec/partner-api has the payload of each category. The payload holds the object with its status at the time of the event.
+- list_notification_failures with the id of your UserCompany lists the failed deliveries for all your users. retry_notification_failures sends up to 100 of them again.
+
 More detail
 - Read the resources bunq://guide/device-signature and bunq://guide/device-encryption for the device rules, bunq://reference/enums for every status and type value, and bunq://spec/partner-api for every request and response shape.
 

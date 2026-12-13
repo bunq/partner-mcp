@@ -9,7 +9,7 @@ test("every tool name in the instructions and the hints is a real tool", () => {
   const allToolName = new Set(TOOLS.map((t) => t.name));
   const allText = [INSTRUCTIONS, ...ALL_ERROR_HINT.map((h) => h.hint)].join("\n");
   const allCandidate = [...allText.matchAll(TOOL_NAME_PATTERN)].map((m) => m[0]);
-  const allUnknown = allCandidate.filter((name) => name.includes("_") && allToolName.has(name) === false && /^(create|get|list|set|update|start|register|respond|upload|unfreeze|freeze|refresh)_/.test(name));
+  const allUnknown = allCandidate.filter((name) => name.includes("_") && allToolName.has(name) === false && /^(create|get|list|set|update|start|register|respond|upload|unfreeze|freeze|refresh|retry)_/.test(name));
 
   assert.deepEqual([...new Set(allUnknown)], []);
 });
@@ -29,4 +29,14 @@ test("an unknown error stays unchanged", () => {
   const message = "bunq API error 500: Something else.";
 
   assert.equal(appendErrorHint(message), message);
+});
+
+test("the instructions explain the webhooks and name every webhook tool", () => {
+  const allToolWebhook = TOOLS.map((t) => t.name).filter((name) => name.includes("notification"));
+
+  assert.match(INSTRUCTIONS, /\nWebhooks\n/);
+  assert.match(INSTRUCTIONS, /webhooks section of bunq:\/\/spec\/partner-api/);
+  for (const name of allToolWebhook) {
+    assert.ok(INSTRUCTIONS.includes(name), `${name} is missing in the instructions`);
+  }
 });
