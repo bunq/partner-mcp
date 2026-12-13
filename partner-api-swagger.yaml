@@ -10217,18 +10217,16 @@ paths:
       description: |
         Create, update, or delete webhook endpoints to receive notifications for specific events.
 
-        **Important Notes:**
-        - This endpoint completely **replaces** all existing notification filters for the user
-        - To **add** notifications: Include all existing + new filters in the request
-        - To **update** notifications: Include all filters with updated settings  
-        - To **delete all** notifications: Send empty array `{}`
-        - To **add** notifications for the UserProvisions -> create a session for the user, and use the UserApiKey.id as the "userId" in the request URL
+        **Important notes:**
+        - This request **replaces** all notification filters of the user. Always send the full list.
+        - To add a filter: send all current filters and the new filter.
+        - To change a filter: send all filters, with the changed one.
+        - To remove one filter: send all filters except that one.
+        - To remove all filters: send `{}`.
+        - For the webhooks of a provisioned user: create a session for the user, and use its `UserApiKey.id` as the `userId` in the URL.
+        - For `PARTNER_USER_PROVISION`: use your own (partner) user id as the `userId`.
 
-        **Examples:**
-        - Current: 3 notification types configured
-        - To add 1 more: Send POST with all 4 types (3 existing + 1 new)
-        - To remove 1: Send POST with 2 types (excluding the unwanted one)
-        - To clear all: Send POST with `{"notification_filters": []}`
+        **Example:** you have 3 filters and want to add 1. Send one request with all 4 filters.
       security:
       - SessionAuth: []
       - ClientSignature: []
