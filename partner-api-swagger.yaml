@@ -2173,7 +2173,9 @@ components:
           type: string
           description: 'The time bunq last updated the object, in UTC. Format: `YYYY-MM-DD HH:MM:SS.ffffff`.'
         time_responded:
-          type: string
+          type:
+          - string
+          - 'null'
         time_expiry:
           type:
           - string
@@ -2272,7 +2274,9 @@ components:
           type: string
           description: 'The time bunq last updated the object, in UTC. Format: `YYYY-MM-DD HH:MM:SS.ffffff`.'
         time_responded:
-          type: string
+          type:
+          - string
+          - 'null'
         time_expiry:
           type:
           - string
@@ -2756,7 +2760,9 @@ components:
         user_alias_created:
           $ref: '#/components/schemas/WebhookLabelUser'
         user_alias_revoked:
-          $ref: '#/components/schemas/WebhookLabelUser'
+          anyOf:
+          - $ref: '#/components/schemas/WebhookLabelUser'
+          - type: 'null'
         counter_user_alias:
           $ref: '#/components/schemas/WebhookLabelUser'
         monetary_account_id:
@@ -12414,16 +12420,17 @@ webhooks:
                           currency: EUR
                           value: '0.00'
                         decision: ALLOWED
-                        payment_status: PAYMENT_SUCCESSFUL_SETTLED
+                        payment_status: PAYMENT_SUCCESSFUL_PENDING_SETTLEMENT
                         decision_description: ''
                         decision_description_translated: ''
                         decision_together_url: null
-                        description: |
-                          Sixt Car Rental Hoofddorp, NL
+                        description: 'Sixt Car Rental Hoofddorp, NL
+
+                          '
                         authorisation_status: AUTHORISED
                         authorisation_type: NORMAL_AUTHORISATION
                         settlement_status: OPEN
-                        clearing_status: FIRST_PRESENTMENT_COMPLETE
+                        clearing_status: PENDING
                         maturity_date: '2026-01-01'
                         city: Hoofddorp
                         alias:
@@ -13887,14 +13894,14 @@ webhooks:
                         id: 1
                         created: '2026-01-01 12:00:00.000000'
                         updated: '2026-01-01 12:00:00.000000'
-                        time_responded: '2026-01-01 12:00:00.000000'
+                        time_responded: null
                         time_expiry: null
                         monetary_account_id: 2
                         amount_inquired:
                           currency: EUR
                           value: '5.00'
                         amount_responded: null
-                        status: REVOKED
+                        status: PENDING
                         description: Thank you for building this awesome feature!
                         emoji: null
                         merchant_reference: null
@@ -13933,24 +13940,7 @@ webhooks:
                             public_nick_name: Jane Doe
                             type: PERSON
                           country: NL
-                        user_alias_revoked:
-                          uuid: 00000000-0000-0000-0000-000000000000
-                          display_name: Jane Doe
-                          country: NL
-                          avatar:
-                            uuid: 00000000-0000-0000-0000-000000000000
-                            image:
-                            - attachment_public_uuid: 00000000-0000-0000-0000-000000000000
-                              height: 126
-                              width: 200
-                              content_type: image/jpeg
-                              urls:
-                              - type: ORIGINAL
-                                url: https://<public-attachment-storage>/<file>
-                            anchor_uuid: 00000000-0000-0000-0000-000000000000
-                            style: NONE
-                          public_nick_name: Jane Doe
-                          type: PERSON
+                        user_alias_revoked: null
                         counterparty_alias:
                           iban: NL00BUNQ0000000000
                           is_light: false
@@ -14383,16 +14373,14 @@ webhooks:
                         id: 1
                         created: '2026-01-01 12:00:00.000000'
                         updated: '2026-01-01 12:00:00.000000'
-                        time_responded: '2026-01-01 12:00:00.000000'
+                        time_responded: null
                         time_expiry: null
                         monetary_account_id: 2
                         amount_inquired:
                           currency: EUR
                           value: '5.00'
-                        amount_responded:
-                          currency: EUR
-                          value: '5.00'
-                        status: ACCEPTED
+                        amount_responded: null
+                        status: PENDING
                         description: Thank you for building this awesome feature!
                         emoji: null
                         alias:
@@ -14914,7 +14902,7 @@ webhooks:
                         created: '2026-01-01 12:00:00.000000'
                         updated: '2026-01-01 12:00:00.000000'
                         monetary_account_id: 2
-                        status: ACCEPTED
+                        status: PENDING
                         type: BUNQ
                         user_alias_created:
                           uuid: 00000000-0000-0000-0000-000000000000
@@ -15474,7 +15462,7 @@ webhooks:
                           recurrence_size: 1
                           recurrence_unit: MONTHLY
                           time_next: '2026-01-01 12:00:00.000000'
-                        status: CANCELLED
+                        status: ACTIVE
                         label_schedule_user_created:
                           uuid: 00000000-0000-0000-0000-000000000000
                           display_name: Jane Doe
@@ -15493,24 +15481,7 @@ webhooks:
                             style: NONE
                           public_nick_name: Jane Doe
                           type: PERSON
-                        label_schedule_user_canceled:
-                          uuid: 00000000-0000-0000-0000-000000000000
-                          display_name: Jane Doe
-                          country: NL
-                          avatar:
-                            uuid: 00000000-0000-0000-0000-000000000000
-                            image:
-                            - attachment_public_uuid: 00000000-0000-0000-0000-000000000000
-                              height: 126
-                              width: 200
-                              content_type: image/jpeg
-                              urls:
-                              - type: ORIGINAL
-                                url: https://<public-attachment-storage>/<file>
-                            anchor_uuid: 00000000-0000-0000-0000-000000000000
-                            style: NONE
-                          public_nick_name: Jane Doe
-                          type: PERSON
+                        label_schedule_user_canceled: null
                         event_id: 3
                         payment:
                           amount:
@@ -16446,24 +16417,7 @@ webhooks:
                             style: NONE
                           public_nick_name: Jane Doe
                           type: PERSON
-                        user_alias_revoked:
-                          uuid: 00000000-0000-0000-0000-000000000000
-                          display_name: Jane Doe
-                          country: NL
-                          avatar:
-                            uuid: 00000000-0000-0000-0000-000000000000
-                            image:
-                            - attachment_public_uuid: 00000000-0000-0000-0000-000000000000
-                              height: 126
-                              width: 200
-                              content_type: image/jpeg
-                              urls:
-                              - type: ORIGINAL
-                                url: https://<public-attachment-storage>/<file>
-                            anchor_uuid: 00000000-0000-0000-0000-000000000000
-                            style: NONE
-                          public_nick_name: Jane Doe
-                          type: PERSON
+                        user_alias_revoked: null
                         counter_user_alias:
                           uuid: 00000000-0000-0000-0000-000000000000
                           display_name: Jane Doe
@@ -16485,7 +16439,7 @@ webhooks:
                         monetary_account_id: 2
                         relationship: null
                         access_type: FULL_TRANSIENT
-                        status: REVOKED
+                        status: PENDING
               share_invite_bank_inquiry_accepted:
                 summary: Share invite accepted (sender side)
                 value:
@@ -16551,24 +16505,7 @@ webhooks:
                             style: NONE
                           public_nick_name: Jane Doe
                           type: PERSON
-                        user_alias_revoked:
-                          uuid: 00000000-0000-0000-0000-000000000000
-                          display_name: Jane Doe
-                          country: NL
-                          avatar:
-                            uuid: 00000000-0000-0000-0000-000000000000
-                            image:
-                            - attachment_public_uuid: 00000000-0000-0000-0000-000000000000
-                              height: 126
-                              width: 200
-                              content_type: image/jpeg
-                              urls:
-                              - type: ORIGINAL
-                                url: https://<public-attachment-storage>/<file>
-                            anchor_uuid: 00000000-0000-0000-0000-000000000000
-                            style: NONE
-                          public_nick_name: Jane Doe
-                          type: PERSON
+                        user_alias_revoked: null
                         counter_user_alias:
                           uuid: 00000000-0000-0000-0000-000000000000
                           display_name: Jane Doe
@@ -16590,7 +16527,7 @@ webhooks:
                         monetary_account_id: 2
                         relationship: null
                         access_type: FULL_TRANSIENT
-                        status: REVOKED
+                        status: ACTIVE
               share_invite_bank_inquiry_revoked:
                 summary: Share invite revoked (sender side)
                 value:
@@ -16768,9 +16705,9 @@ webhooks:
                         id: 1
                         created: '2026-01-01 12:00:00.000000'
                         updated: '2026-01-01 12:00:00.000000'
-                        status: REJECTED
-                        decision_description: Online payment authorization rejected
-                        decision_description_translated: Online payment authorization rejected
+                        status: CREATED
+                        decision_description: ''
+                        decision_description_translated: ''
                         amount:
                           currency: EUR
                           value: '32.99'
@@ -17025,13 +16962,13 @@ webhooks:
                         created: '2026-01-01 12:00:00.000000'
                         updated: '2026-01-01 12:00:00.000000'
                         user_id: 2
-                        title: Application review completed ✅
-                        subtitle: Thanks for providing the information needed.
+                        title: Update on your account application
+                        subtitle: Check here to see if any action is required.
                         explanation: null
                         attachment_image: null
                         display_type: CONVERSATION
                         purpose: ONBOARDING
-                        status: FINALIZED
+                        status: EXPECTING_REPLY_FROM_USER
                         all_entry:
                         - UserInformationInquiryEntry:
                             id: 1
@@ -17056,37 +16993,8 @@ webhooks:
                               public_nick_name: Jane Doe
                               type: PERSON
                             type: USER_PERSON_INVOLVEMENT_IN_POLITICS
-                            status: APPROVED
-                            all_data_submitted:
-                            - content:
-                                PartnerUserInformationInquiryEntryMessage:
-                                  id: 3
-                                  created: '2026-01-01 12:00:00.000000'
-                                  updated: '2026-01-01 12:00:00.000000'
-                                  answer: null
-                                  all_attachment:
-                                  - AttachmentUser:
-                                      id: 4
-                                      created: '2026-01-01 12:00:00.000000'
-                                      updated: '2026-01-01 12:00:00.000000'
-                                      attachment:
-                                        id: 4
-                                        description: test attachment
-                                        content_type: text/plain
-                                        urls:
-                                        - type: ORIGINAL
-                                          url: https://<public-attachment-storage>/<file>
-                                  - AttachmentUser:
-                                      id: 5
-                                      created: '2026-01-01 12:00:00.000000'
-                                      updated: '2026-01-01 12:00:00.000000'
-                                      attachment:
-                                        id: 5
-                                        description: test attachment
-                                        content_type: text/plain
-                                        urls:
-                                        - type: ORIGINAL
-                                          url: https://<public-attachment-storage>/<file>
+                            status: PENDING
+                            all_data_submitted: []
                             assistant_conversation:
                               id: 6
                               created: '2026-01-01 12:00:00.000000'
@@ -17153,15 +17061,8 @@ webhooks:
                               public_nick_name: Jane Doe
                               type: PERSON
                             type: USER_PERSON_SOURCE_OF_INCOME
-                            status: APPROVED
-                            all_data_submitted:
-                            - content:
-                                PartnerUserInformationInquiryEntryMessage:
-                                  id: 8
-                                  created: '2026-01-01 12:00:00.000000'
-                                  updated: '2026-01-01 12:00:00.000000'
-                                  answer: This is my free text answer.
-                                  all_attachment: []
+                            status: PENDING
+                            all_data_submitted: []
                             assistant_conversation:
                               id: 6
                               created: '2026-01-01 12:00:00.000000'
@@ -17237,129 +17138,7 @@ webhooks:
                           escalation_priority: null
                           platform_type: BUNQ
                           last_message: null
-                        finn_conversation:
-                          FinnConversationChat:
-                            id: 6
-                            created: '2026-01-01 12:00:00.000000'
-                            updated: '2026-01-01 12:00:00.000000'
-                            type: INQUIRY
-                            platform_type: BUNQ
-                            status: AWAITING_QUESTION
-                            typing_indicator_status: INACTIVE
-                            typing_indicator: null
-                            read_status: READ
-                            user_id: 2
-                            label_user:
-                              uuid: 00000000-0000-0000-0000-000000000000
-                              display_name: Jane Doe
-                              country: NL
-                              avatar:
-                                uuid: 00000000-0000-0000-0000-000000000000
-                                image:
-                                - attachment_public_uuid: 00000000-0000-0000-0000-000000000000
-                                  height: 126
-                                  width: 200
-                                  content_type: image/jpeg
-                                  urls:
-                                  - type: ORIGINAL
-                                    url: https://<public-attachment-storage>/<file>
-                                anchor_uuid: 00000000-0000-0000-0000-000000000000
-                                style: NONE
-                              public_nick_name: Jane Doe
-                              type: PERSON
-                            first_question: null
-                            escalation_priority: null
-                            context:
-                              content: null
-                              title: null
-                              event_title: null
-                              event_content: null
-                              event_avatar: null
-                              escalation_status: null
-                              escalation_priority: null
-                              admin_status: NONE
-                              agent:
-                                type: FINN
-                                avatar: null
-                                name: null
-                                user_label:
-                                  uuid: null
-                                  display_name: Jane Doe
-                                  country: '000'
-                                  avatar: null
-                                  public_nick_name: Jane Doe
-                                  type: null
-                            last_message:
-                              FinnMessageAgent:
-                                id: 7
-                                created: '2026-01-01 12:00:00.000000'
-                                updated: '2026-01-01 12:00:00.000000'
-                                content: Good news — everything you submitted has been approved. You're all set! ✅
-                                content_translated: null
-                                visibility: HIDDEN
-                                time_visible: '2026-01-01 12:00:00.000000'
-                                label_author:
-                                  uuid: null
-                                  display_name: Jane Doe
-                                  country: '000'
-                                  avatar: null
-                                  public_nick_name: Jane Doe
-                                  type: null
-                                conversation_id: 6
-                                all_attachment: []
-                                admin_finn_message_feedback: null
-                                agent_avatar:
-                                  uuid: 00000000-0000-0000-0000-000000000000
-                                  image:
-                                  - attachment_public_uuid: 00000000-0000-0000-0000-000000000000
-                                    height: 340
-                                    width: 340
-                                    content_type: image/png
-                                    urls:
-                                    - type: ORIGINAL
-                                      url: https://<public-attachment-storage>/<file>
-                                  anchor_uuid: null
-                                  style: NONE
-                                agent_name: Finn
-                            last_finn_conversation_entry:
-                              FinnConversationEntry:
-                                id: 7
-                                created: '2026-01-01 12:00:00.000000'
-                                updated: '2026-01-01 12:00:00.000000'
-                                object:
-                                  FinnMessageAgent:
-                                    id: 7
-                                    created: '2026-01-01 12:00:00.000000'
-                                    updated: '2026-01-01 12:00:00.000000'
-                                    content: Good news — everything you submitted has been approved. You're all set! ✅
-                                    content_translated: null
-                                    visibility: HIDDEN
-                                    time_visible: '2026-01-01 12:00:00.000000'
-                                    label_author:
-                                      uuid: null
-                                      display_name: Jane Doe
-                                      country: '000'
-                                      avatar: null
-                                      public_nick_name: Jane Doe
-                                      type: null
-                                    conversation_id: 6
-                                    all_attachment: []
-                                    admin_finn_message_feedback: null
-                                    agent_avatar:
-                                      uuid: 00000000-0000-0000-0000-000000000000
-                                      image:
-                                      - attachment_public_uuid: 00000000-0000-0000-0000-000000000000
-                                        height: 340
-                                        width: 340
-                                        content_type: image/png
-                                        urls:
-                                        - type: ORIGINAL
-                                          url: https://<public-attachment-storage>/<file>
-                                      anchor_uuid: null
-                                      style: NONE
-                                    agent_name: Finn
-                                conversation_id: 6
-                            number_of_finn_conversation_entry_finn_message_unread: 0
+                        finn_conversation: null
                         time_expiry: null
                         external_model_name: bunq\core\user_person\model\UserPersonModel
                         external_model_id: 2
@@ -17379,13 +17158,13 @@ webhooks:
                         created: '2026-01-01 12:00:00.000000'
                         updated: '2026-01-01 12:00:00.000000'
                         user_id: 2
-                        title: Application review completed ✅
-                        subtitle: Thanks for providing the information needed.
+                        title: Reviewing your account application
+                        subtitle: Thanks for providing the additional information.
                         explanation: null
                         attachment_image: null
                         display_type: CONVERSATION
                         purpose: ONBOARDING
-                        status: FINALIZED
+                        status: EXPECTING_REPLY_FROM_BUNQ
                         all_entry:
                         - UserInformationInquiryEntry:
                             id: 1
@@ -17410,7 +17189,7 @@ webhooks:
                               public_nick_name: Jane Doe
                               type: PERSON
                             type: USER_PERSON_INVOLVEMENT_IN_POLITICS
-                            status: APPROVED
+                            status: WAITING_FOR_REVIEW
                             all_data_submitted:
                             - content:
                                 PartnerUserInformationInquiryEntryMessage:
@@ -17507,7 +17286,7 @@ webhooks:
                               public_nick_name: Jane Doe
                               type: PERSON
                             type: USER_PERSON_SOURCE_OF_INCOME
-                            status: APPROVED
+                            status: WAITING_FOR_REVIEW
                             all_data_submitted:
                             - content:
                                 PartnerUserInformationInquiryEntryMessage:
@@ -17591,129 +17370,7 @@ webhooks:
                           escalation_priority: null
                           platform_type: BUNQ
                           last_message: null
-                        finn_conversation:
-                          FinnConversationChat:
-                            id: 6
-                            created: '2026-01-01 12:00:00.000000'
-                            updated: '2026-01-01 12:00:00.000000'
-                            type: INQUIRY
-                            platform_type: BUNQ
-                            status: AWAITING_QUESTION
-                            typing_indicator_status: INACTIVE
-                            typing_indicator: null
-                            read_status: READ
-                            user_id: 2
-                            label_user:
-                              uuid: 00000000-0000-0000-0000-000000000000
-                              display_name: Jane Doe
-                              country: NL
-                              avatar:
-                                uuid: 00000000-0000-0000-0000-000000000000
-                                image:
-                                - attachment_public_uuid: 00000000-0000-0000-0000-000000000000
-                                  height: 126
-                                  width: 200
-                                  content_type: image/jpeg
-                                  urls:
-                                  - type: ORIGINAL
-                                    url: https://<public-attachment-storage>/<file>
-                                anchor_uuid: 00000000-0000-0000-0000-000000000000
-                                style: NONE
-                              public_nick_name: Jane Doe
-                              type: PERSON
-                            first_question: null
-                            escalation_priority: null
-                            context:
-                              content: null
-                              title: null
-                              event_title: null
-                              event_content: null
-                              event_avatar: null
-                              escalation_status: null
-                              escalation_priority: null
-                              admin_status: NONE
-                              agent:
-                                type: FINN
-                                avatar: null
-                                name: null
-                                user_label:
-                                  uuid: null
-                                  display_name: Jane Doe
-                                  country: '000'
-                                  avatar: null
-                                  public_nick_name: Jane Doe
-                                  type: null
-                            last_message:
-                              FinnMessageAgent:
-                                id: 7
-                                created: '2026-01-01 12:00:00.000000'
-                                updated: '2026-01-01 12:00:00.000000'
-                                content: Good news — everything you submitted has been approved. You're all set! ✅
-                                content_translated: null
-                                visibility: HIDDEN
-                                time_visible: '2026-01-01 12:00:00.000000'
-                                label_author:
-                                  uuid: null
-                                  display_name: Jane Doe
-                                  country: '000'
-                                  avatar: null
-                                  public_nick_name: Jane Doe
-                                  type: null
-                                conversation_id: 6
-                                all_attachment: []
-                                admin_finn_message_feedback: null
-                                agent_avatar:
-                                  uuid: 00000000-0000-0000-0000-000000000000
-                                  image:
-                                  - attachment_public_uuid: 00000000-0000-0000-0000-000000000000
-                                    height: 340
-                                    width: 340
-                                    content_type: image/png
-                                    urls:
-                                    - type: ORIGINAL
-                                      url: https://<public-attachment-storage>/<file>
-                                  anchor_uuid: null
-                                  style: NONE
-                                agent_name: Finn
-                            last_finn_conversation_entry:
-                              FinnConversationEntry:
-                                id: 7
-                                created: '2026-01-01 12:00:00.000000'
-                                updated: '2026-01-01 12:00:00.000000'
-                                object:
-                                  FinnMessageAgent:
-                                    id: 7
-                                    created: '2026-01-01 12:00:00.000000'
-                                    updated: '2026-01-01 12:00:00.000000'
-                                    content: Good news — everything you submitted has been approved. You're all set! ✅
-                                    content_translated: null
-                                    visibility: HIDDEN
-                                    time_visible: '2026-01-01 12:00:00.000000'
-                                    label_author:
-                                      uuid: null
-                                      display_name: Jane Doe
-                                      country: '000'
-                                      avatar: null
-                                      public_nick_name: Jane Doe
-                                      type: null
-                                    conversation_id: 6
-                                    all_attachment: []
-                                    admin_finn_message_feedback: null
-                                    agent_avatar:
-                                      uuid: 00000000-0000-0000-0000-000000000000
-                                      image:
-                                      - attachment_public_uuid: 00000000-0000-0000-0000-000000000000
-                                        height: 340
-                                        width: 340
-                                        content_type: image/png
-                                        urls:
-                                        - type: ORIGINAL
-                                          url: https://<public-attachment-storage>/<file>
-                                      anchor_uuid: null
-                                      style: NONE
-                                    agent_name: Finn
-                                conversation_id: 6
-                            number_of_finn_conversation_entry_finn_message_unread: 0
+                        finn_conversation: null
                         time_expiry: null
                         external_model_name: bunq\core\user_person\model\UserPersonModel
                         external_model_id: 2
