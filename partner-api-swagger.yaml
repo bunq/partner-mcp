@@ -4872,8 +4872,10 @@ paths:
         Create a new partner account provision with requested products.
 
         **Available Products:**
-        - `USER_ANONYMOUS_TRANSACTION_AUDIT`: Basic transaction auditing
-        - `USER_VERIFIED`: Full verified user account
+        - `USER_VERIFIED`: A verified user with accounts and cards. The user completes the onboarding.
+        - `USER_ANONYMOUS_TRANSACTION_AUDIT`: A user for whom you report the transactions at your company with POST
+          /partner-audit-transaction (crypto partners). The user gets no onboarding and no monetary account. Send
+          `date_of_birth` and `country_of_residence`.
       security:
       - SessionAuth: []
       - ClientSignature: []
@@ -4915,6 +4917,18 @@ paths:
                   company_country: NL
                   company_legal_form: BESLOTEN_VENNOOTSCHAP
                   company_chamber_of_commerce_number: "00000000"
+              audit:
+                summary: "Transaction audit (USER_ANONYMOUS_TRANSACTION_AUDIT)"
+                value:
+                  external_uuid: "00000000-0000-0000-0000-000000000000"
+                  pointer:
+                    type: EMAIL
+                    value: "user@example.com"
+                    name: "user@example.com"
+                  products:
+                  - USER_ANONYMOUS_TRANSACTION_AUDIT
+                  country_of_residence: ES
+                  date_of_birth: "1990-01-01"
             schema:
               type: object
               required:
@@ -4942,7 +4956,7 @@ paths:
                   example: "1990-01-15"
                 country_of_residence:
                   type: string
-                  description: ISO-3166 country code
+                  description: ISO-3166 country code. Required for USER_ANONYMOUS_TRANSACTION_AUDIT.
                   example: "NL"
                 email:
                   type: string
@@ -5560,7 +5574,13 @@ paths:
       - Partner Services
       summary: Create Audit Transaction
       description: |
-        Report a deposit or withdrawal that happened outside bunq for one of your provisioned users (crypto partners). bunq uses it for transaction monitoring; a high value can open a compliance inquiry.
+        Report a deposit or withdrawal that happened outside bunq for one of your provisioned users (crypto partners).
+        The user must have an ACTIVE provision with the product `USER_ANONYMOUS_TRANSACTION_AUDIT`.
+
+        bunq checks each reported transaction in the background. When bunq needs more information about the source of
+        funds, it opens a user information inquiry for the user and sends a `USER_INFORMATION_INQUIRY` webhook.
+
+        Each `reference` can be used only once. A second report with the same `reference` gives a 400.
       security:
       - SessionAuth: []
       - ClientSignature: []
@@ -5578,14 +5598,45 @@ paths:
         required: true
         content:
           application/json:
+            examples:
+              iban:
+                summary: Deposit from a bank account
+                value:
+                  external_uuid: "00000000-0000-0000-0000-000000000000"
+                  type: DEPOSIT
+                  reference: "deposit-0001"
+                  time_transaction: "2026-11-06 10:00:00.000000"
+                  amount: {value: "100.00", currency: EUR}
+                  balance_after_transaction: {value: "100.00", currency: EUR}
+                  counterparty_alias: {type: IBAN, bank_account_holder_name: Jane Smith, bank_account_iban: NL91ABNA0417164300}
+              card:
+                summary: Withdrawal to a card
+                value:
+                  external_uuid: "00000000-0000-0000-0000-000000000000"
+                  type: WITHDRAWAL
+                  reference: "withdrawal-0001"
+                  time_transaction: "2026-11-07 10:00:00.000000"
+                  amount: {value: "40.00", currency: EUR}
+                  balance_after_transaction: {value: "60.00", currency: EUR}
+                  counterparty_alias: {type: CARD, card_holder_name: Jane Smith, card_primary_account_number_last_four_digit: "1234"}
+              paypal:
+                summary: Deposit from PayPal
+                value:
+                  external_uuid: "00000000-0000-0000-0000-000000000000"
+                  type: DEPOSIT
+                  reference: "deposit-0002"
+                  time_transaction: "2026-11-08 10:00:00.000000"
+                  amount: {value: "25.00", currency: EUR}
+                  balance_after_transaction: {value: "85.00", currency: EUR}
+                  counterparty_alias: {type: PAYPAL, paypal_account_name: Jane Smith, paypal_account_id: "000000000"}
             schema:
               type: object
               required: [external_uuid, type, reference, time_transaction, amount, balance_after_transaction, counterparty_alias]
               properties:
-                external_uuid: {type: string, description: The external_uuid of the provisioned user.}
+                external_uuid: {type: string, description: The external_uuid of the provisioned user. An unknown or inactive provision gives a 404.}
                 type: {type: string, enum: [DEPOSIT, WITHDRAWAL]}
-                reference: {type: string, description: Your own reference for the transaction.}
-                time_transaction: {type: string, example: "2026-11-06T10:00:00.000Z"}
+                reference: {type: string, maxLength: 128, description: Your own unique reference for the transaction.}
+                time_transaction: {type: string, description: "The time of the transaction, in UTC.", example: "2026-11-06 10:00:00.000000"}
                 amount:
                   type: object
                   properties:
@@ -5593,18 +5644,26 @@ paths:
                     currency: {type: string, example: EUR}
                 balance_after_transaction:
                   type: object
+                  description: The balance of the user at your company after the transaction.
                   properties:
                     value: {type: string, example: "100.00"}
                     currency: {type: string, example: EUR}
                 counterparty_alias:
                   type: object
                   required: [type]
+                  description: |
+                    Where the money came from or went to. Send the two fields of the type:
+                    - `IBAN`: `bank_account_holder_name` and `bank_account_iban`
+                    - `CARD`: `card_holder_name` and `card_primary_account_number_last_four_digit`
+                    - `PAYPAL`: `paypal_account_name` and `paypal_account_id`
                   properties:
-                    type: {type: string, enum: [IBAN, CARD], description: Where the money came from or went to.}
+                    type: {type: string, enum: [IBAN, CARD, PAYPAL]}
                     bank_account_holder_name: {type: string, example: Jane Smith}
                     bank_account_iban: {type: string, example: NL91ABNA0417164300}
                     card_holder_name: {type: string, example: John Doe}
                     card_primary_account_number_last_four_digit: {type: string, example: "1234"}
+                    paypal_account_name: {type: string, example: Jane Smith}
+                    paypal_account_id: {type: string, example: "000000000"}
       responses:
         '200':
           description: Audit transaction created
@@ -5633,6 +5692,29 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                duplicate:
+                  summary: The reference is already used
+                  value:
+                    Error:
+                    - error_description: Transaction with reference "deposit-0001" already exists.
+                      error_description_translated: Transaction with reference "deposit-0001" already exists.
+                counterparty:
+                  summary: A field of the counterparty is missing
+                  value:
+                    Error:
+                    - error_description: Missing field for "counterparty_alias" of type "CARD". Both "card_holder_name" and "card_primary_account_number_last_four_digit" should have a value.
+                      error_description_translated: Missing field for "counterparty_alias" of type "CARD". Both "card_holder_name" and "card_primary_account_number_last_four_digit" should have a value.
+        '404':
+          description: No ACTIVE provision with this external_uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                Error:
+                - error_description: PartnerUserProvision with id "00000000-0000-0000-0000-000000000000" not found.
+                  error_description_translated: PartnerUserProvision with id "00000000-0000-0000-0000-000000000000" not found.
 
   /partner-audit-transaction/{auditTransactionId}:
     get:
@@ -5676,13 +5758,61 @@ paths:
                           type: object
                           properties:
                             id: {type: integer}
+                            created: {type: string}
+                            updated: {type: string}
                             external_uuid: {type: string}
                             type: {type: string, enum: [DEPOSIT, WITHDRAWAL]}
                             reference: {type: string}
-                            amount: {type: object}
-                            balance_after_transaction: {type: object}
-                            alias: {type: object}
-                            counterparty_alias: {type: object}
+                            amount:
+                              type: object
+                              properties:
+                                value: {type: string}
+                                currency: {type: string}
+                            balance_after_transaction:
+                              type: object
+                              properties:
+                                value: {type: string}
+                                currency: {type: string}
+                            alias:
+                              type: object
+                              description: The label of the provisioned user.
+                            counterparty_alias:
+                              type: object
+                              description: |
+                                The label of the counterparty. `display_name` is the name that you sent. For a card, the last four
+                                digits are in `partner_transaction_card_primary_account_number_last_four_digit`.
+              example:
+                Response:
+                - PartnerAuditTransaction:
+                    id: 1
+                    created: "2026-11-07 10:00:01.000000"
+                    updated: "2026-11-07 10:00:02.000000"
+                    external_uuid: "00000000-0000-0000-0000-000000000000"
+                    type: WITHDRAWAL
+                    reference: "withdrawal-0001"
+                    amount: {currency: EUR, value: "40.00"}
+                    balance_after_transaction: {currency: EUR, value: "60.00"}
+                    alias:
+                      uuid: "00000000-0000-0000-0000-000000000000"
+                      display_name: New bunqer
+                      country: NL
+                      avatar: null
+                      public_nick_name: New bunqer
+                      type: PERSON
+                    counterparty_alias:
+                      iban: null
+                      is_light: null
+                      display_name: Jane Smith
+                      avatar: null
+                      label_user:
+                        uuid: "00000000-0000-0000-0000-000000000000"
+                        display_name: New bunqer
+                        country: NL
+                        avatar: null
+                        public_nick_name: New bunqer
+                        type: PERSON
+                      country: "000"
+                      partner_transaction_card_primary_account_number_last_four_digit: "1234"
         '400':
           description: Bad request
           content:
