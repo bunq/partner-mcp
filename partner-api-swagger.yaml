@@ -11098,15 +11098,58 @@ paths:
                     properties:
                       category:
                         type: string
-                        enum: ["PARTNER_USER_PROVISION", "USER_ONBOARDING", "USER_INFORMATION_INQUIRY", "PAYMENT", "CARD",
-                          "CARD_TRANSACTION_SUCCESSFUL", "CARD_TRANSACTION_FAILED", "MUTATION"]
+                        enum:
+                        - MUTATION
+                        - PAYMENT
+                        - INSTANT_PAYMENT
+                        - CARD_TRANSACTION_SUCCESSFUL
+                        - CARD_TRANSACTION_FAILED
+                        - CARD_TRANSACTION_UPDATED
+                        - CARD_TRANSACTION_REFUND
+                        - CARD
+                        - REQUEST
+                        - DRAFT_PAYMENT
+                        - SCHEDULE_STATUS
+                        - BUNQME_TAB
+                        - BUNQME_TAB_RESULT_INQUIRY
+                        - BUNQME_TAB_RESULT_RESPONSE
+                        - BUNQME_FUNDRAISER
+                        - IDEAL
+                        - BANCONTACT_MERCHANT
+                        - BARZAHLEN
+                        - CHECKOUT_MERCHANT
+                        - BILLING
+                        - SUBSCRIPTION_TRIAL
+                        - TAX_COLLECTION
+                        - BANK_SWITCH_SERVICE
+                        - BANK_SWITCH_SERVICE_PAYMENT
+                        - MONETARY_ACCOUNT_PROFILE
+                        - MONETARY_ACCOUNT_JOINT
+                        - SHARE
+                        - CO_OWNER_INVITE
+                        - OAUTH
+                        - PACK
+                        - MASTERCARD_IDENTITY_CHECK
+                        - PARTNER_USER_PROVISION
+                        - USER_INFORMATION_INQUIRY
+                        - USER_ONBOARDING
+                        - USER_APPROVAL
+                        - SUPPORT
                         example: "PAYMENT"
-                        description: "Notification category to filter"
+                        description: "Notification category to filter. See the webhooks for the event types and the body of each category."
                       notification_target:
                         type: string
                         format: uri
                         example: "https://partner.example.com/webhooks/bunq"
                         description: "The webhook URL to receive notifications"
+                      all_verification_type:
+                        type: array
+                        description: "Optional. With BUNQ_CERTIFICATE, bunq presents a client certificate when it calls notification_target."
+                        items:
+                          type: string
+                          enum:
+                          - BUNQ_CERTIFICATE
+                        example: ["BUNQ_CERTIFICATE"]
             examples:
               add_notifications:
                 summary: "Add notification filters"
