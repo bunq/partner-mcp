@@ -144,20 +144,20 @@ export const TOOLS = [
   {
     name: "create_audit_transaction",
     description:
-      "Reports a deposit or withdrawal that happened outside bunq for a provisioned user (crypto  " +
-      "partners). bunq uses it for transaction monitoring; a high value can open a compliance  " +
-      "inquiry. Uses your partner session.",
+      "Reports a deposit or withdrawal that happened outside bunq for a provisioned user with the  " +
+      "USER_ANONYMOUS_TRANSACTION_AUDIT product (crypto partners). bunq checks it and can open a user  " +
+      "information inquiry. Each reference works once. Uses your partner session.",
     inputSchema: {
       type: "object",
       properties: {
         external_uuid: { type: "string", description: "external_uuid of the provisioned user." },
         type: { type: "string", enum: ["DEPOSIT", "WITHDRAWAL"], description: "Direction of the transaction." },
-        reference: { type: "string", description: "Your own reference for the transaction." },
-        time_transaction: { type: "string", description: "ISO 8601 time of the transaction." },
+        reference: { type: "string", description: "Your own unique reference for the transaction, at most 128 characters." },
+        time_transaction: { type: "string", description: "Time of the transaction in UTC, e.g. \"2026-11-06 10:00:00.000000\"." },
         amount: { type: "string", description: "Amount as a decimal string, e.g. \"100.00\"." },
         balance_after_transaction: { type: "string", description: "Balance after the transaction as a decimal string." },
         currency: { type: "string", description: "ISO 4217 currency code. Default EUR." },
-        counterparty_alias: { type: "object", description: "Counterparty: {type: IBAN, bank_account_holder_name, bank_account_iban} or {type: CARD, card_holder_name, card_primary_account_number_last_four_digit}." },
+        counterparty_alias: { type: "object", description: "Counterparty: {type: IBAN, bank_account_holder_name, bank_account_iban}, {type: CARD, card_holder_name, card_primary_account_number_last_four_digit} or {type: PAYPAL, paypal_account_name, paypal_account_id}." },
       },
       required: ["external_uuid", "type", "reference", "time_transaction", "amount", "balance_after_transaction", "counterparty_alias"],
     },
