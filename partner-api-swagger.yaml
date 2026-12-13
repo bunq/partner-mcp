@@ -599,15 +599,6 @@ components:
             - `APPROVED`: Manually approved
             - `REJECTED`: Manually rejected
             - `CANCELLED`: No longer requires action
-
-            - `PENDING`: Not yet addressed by the user
-            - `SUBMITTED`: User has submitted a response via the conversation
-            - `APPROVED`: Manually approved
-            - `CANCELLED`: No longer requires action
-            - `REJECTED`: Manually rejected
-            - `WAITING_FOR_REVIEW`: Submission received and queued for review
-            - `AUTO_APPROVED`: Automatically approved by evaluation
-            - `AUTO_REJECTED`: Automatically rejected by evaluation
             - `SKIPPED_BY_USER`: The user skipped this document.
           example: "PENDING"
         all_data_submitted:
