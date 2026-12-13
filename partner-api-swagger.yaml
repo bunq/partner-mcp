@@ -12215,6 +12215,8 @@ webhooks:
       description: |
         An instant payment is a SEPA Instant Credit Transfer. bunq sends this webhook when the bank of the counterparty accepts an outgoing instant payment.
 
+        The `MUTATION` and `PAYMENT` webhooks come when bunq books the payment on the account. This webhook comes later, when the bank of the counterparty confirms the payment.
+
         The `object` field holds one key: `Payment`.
 
         | Event type | Fires when |
@@ -16235,13 +16237,13 @@ webhooks:
     post:
       summary: Tax collection
       description: |
-        A tax collection is a withholding tax that bunq takes from the account. bunq sends this webhook when the tax collection changes.
+        A tax collection is a tax that bunq takes from the account for a tax authority, for example the Italian stamp duty (purpose `IT_STAMP_DUTY`). bunq sends this webhook when it takes the tax.
 
         The `object` field holds one key: `TaxCollection`.
 
         | Event type | Fires when |
         |---|---|
-        | `TAX_COLLECTION_SETTLED` | bunq saves a withholding tax collection. |
+        | `TAX_COLLECTION_SETTLED` | bunq takes the tax from the account. The status is `SETTLED`. |
       requestBody:
         required: true
         content:
