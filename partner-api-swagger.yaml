@@ -10222,7 +10222,7 @@ paths:
         - To add a filter: send all current filters and the new filter.
         - To change a filter: send all filters, with the changed one.
         - To remove one filter: send all filters except that one.
-        - To remove all filters: send `{"notification_filters": []}`.
+        - To remove all filters: send `{}`.
         - For the webhooks of a provisioned user: create a session for the user, and use its `UserApiKey.id` as the `userId` in the URL.
         - For `PARTNER_USER_PROVISION`: use your own (partner) user id as the `userId`.
 
