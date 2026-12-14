@@ -11778,8 +11778,10 @@ paths:
 webhooks:
   mutation:
     post:
-      summary: Mutation
+      summary: MUTATION
       description: |
+        Use it to track all money that comes in and goes out of an account. bunq sends it for each final booking on the account.
+
         A mutation is a booked change to the balance of a monetary account. bunq sends this webhook for each final mutation on the account.
 
         The `object` field holds one key: `Payment`.
@@ -12037,8 +12039,10 @@ webhooks:
           description: Return 200, 201, 202 or 204 to confirm receipt. Any other status, or no answer within 3 seconds, is a failure and bunq tries again.
   payment:
     post:
-      summary: Payment
+      summary: PAYMENT
       description: |
+        Use it when you need the sender side or the receiver side of a payment, a bunq.to payment, or a payment batch.
+
         A payment moves money between two accounts. A payment batch holds more than one payment. bunq sends this webhook when the sender side or the receiver side of a payment changes, and when a payment batch changes.
 
         The `object` field holds exactly one key: `Payment`, `PaymentBatch`. The table shows which key each event type sends.
@@ -12338,8 +12342,10 @@ webhooks:
           description: Return 200, 201, 202 or 204 to confirm receipt. Any other status, or no answer within 3 seconds, is a failure and bunq tries again.
   instant_payment:
     post:
-      summary: Instant payment
+      summary: INSTANT_PAYMENT
       description: |
+        Use it to know when the bank of the counterparty confirms an outgoing instant payment. It comes after `MUTATION` and `PAYMENT`.
+
         An instant payment is a SEPA Instant Credit Transfer. bunq sends this webhook when the bank of the counterparty accepts an outgoing instant payment.
 
         The `MUTATION` and `PAYMENT` webhooks come when bunq books the payment on the account. This webhook comes later, when the bank of the counterparty confirms the payment.
@@ -12449,8 +12455,10 @@ webhooks:
           description: Return 200, 201, 202 or 204 to confirm receipt. Any other status, or no answer within 3 seconds, is a failure and bunq tries again.
   card_transaction_successful:
     post:
-      summary: Card transaction successful
+      summary: CARD_TRANSACTION_SUCCESSFUL
       description: |
+        Use it to know when bunq allows a card payment, a cash withdrawal, a reversal or a reservation.
+
         A card transaction is a payment, a withdrawal or a reservation with a bunq card. bunq sends this webhook when bunq allows a card transaction.
 
         The `object` field holds one key: `MasterCardAction`.
@@ -12702,8 +12710,10 @@ webhooks:
           description: Return 200, 201, 202 or 204 to confirm receipt. Any other status, or no answer within 3 seconds, is a failure and bunq tries again.
   card_transaction_failed:
     post:
-      summary: Card transaction failed
+      summary: CARD_TRANSACTION_FAILED
       description: |
+        Use it to know when bunq declines a card transaction, and why.
+
         bunq sends this webhook when bunq declines a card transaction.
 
         The `object` field holds one key: `MasterCardAction`.
@@ -12948,8 +12958,10 @@ webhooks:
           description: Return 200, 201, 202 or 204 to confirm receipt. Any other status, or no answer within 3 seconds, is a failure and bunq tries again.
   card_transaction_updated:
     post:
-      summary: Card transaction updated
+      summary: CARD_TRANSACTION_UPDATED
       description: |
+        Use it to know when the status of an earlier card transaction changes, for example at clearing.
+
         bunq sends this webhook when the status of an earlier card transaction changes.
 
         The `object` field holds one key: `MasterCardAction`.
@@ -13194,8 +13206,10 @@ webhooks:
           description: Return 200, 201, 202 or 204 to confirm receipt. Any other status, or no answer within 3 seconds, is a failure and bunq tries again.
   card_transaction_refund:
     post:
-      summary: Card transaction refund
+      summary: CARD_TRANSACTION_REFUND
       description: |
+        Use it to know when a card refund gets a final status.
+
         A card transaction refund gives money of a card transaction back to the account. bunq sends this webhook when a refund gets a final status.
 
         The `object` field holds one key: `MasterCardActionRefund`.
@@ -13572,8 +13586,10 @@ webhooks:
           description: Return 200, 201, 202 or 204 to confirm receipt. Any other status, or no answer within 3 seconds, is a failure and bunq tries again.
   card:
     post:
-      summary: Card
+      summary: CARD
       description: |
+        Use it to follow changes to a debit card or a credit card, and to its wallet tokens (for example Apple Pay or Google Pay).
+
         bunq sends this webhook when a debit card or a credit card changes, and when a wallet token of the card (for example Apple Pay or Google Pay) changes. For a token event, the object is the card, not the token.
 
         The `object` field holds exactly one key: `CardDebit`, `CardCredit`.
@@ -13928,8 +13944,10 @@ webhooks:
           description: Return 200, 201, 202 or 204 to confirm receipt. Any other status, or no answer within 3 seconds, is a failure and bunq tries again.
   request:
     post:
-      summary: Request
+      summary: REQUEST
       description: |
+        Use it to follow a request for money, from the sender side or the receiver side. This includes a SEPA direct debit and a request batch.
+
         A request asks a counterparty for money. The sender side is a request inquiry. The receiver side is a request response. A request inquiry batch holds more than one request inquiry. bunq sends this webhook when one of these changes.
 
         The `object` field holds exactly one key: `RequestInquiry`, `RequestResponse`, `RequestInquiryBatch`. The table shows which key each event type sends.
@@ -14957,8 +14975,10 @@ webhooks:
           description: Return 200, 201, 202 or 204 to confirm receipt. Any other status, or no answer within 3 seconds, is a failure and bunq tries again.
   draft_payment:
     post:
-      summary: Draft payment
+      summary: DRAFT_PAYMENT
       description: |
+        Use it to follow a payment that must get approval before bunq makes it.
+
         A draft payment is a payment that must get approval before bunq makes it. bunq sends this webhook when the draft payment changes.
 
         The `object` field holds one key: `DraftPayment`.
@@ -15495,8 +15515,10 @@ webhooks:
           description: Return 200, 201, 202 or 204 to confirm receipt. Any other status, or no answer within 3 seconds, is a failure and bunq tries again.
   schedule_status:
     post:
-      summary: Schedule status
+      summary: SCHEDULE_STATUS
       description: |
+        Use it to know when a schedule starts or stops. Each payment that the schedule makes comes as `MUTATION` and `PAYMENT`.
+
         A schedule makes a payment, a payment batch, a request or a request batch again and again. bunq sends this webhook when a schedule starts or stops: when the schedule is created with the status `ACTIVE`, and when it is cancelled.
 
         The payments that the schedule makes do not come in this category. Each payment comes as a `MUTATION` and `PAYMENT` webhook, the same as any other payment.
@@ -15868,8 +15890,10 @@ webhooks:
           description: Return 200, 201, 202 or 204 to confirm receipt. Any other status, or no answer within 3 seconds, is a failure and bunq tries again.
   bunqme_tab:
     post:
-      summary: bunq.me tab
+      summary: BUNQME_TAB
       description: |
+        Use it to follow a bunq.me tab of the user: created, cancelled or expired.
+
         A bunq.me tab is a payment request that a person can pay through a link. bunq sends this webhook when the tab changes.
 
         The `object` field holds one key: `BunqMeTab`.
@@ -16030,8 +16054,10 @@ webhooks:
           description: Return 200, 201, 202 or 204 to confirm receipt. Any other status, or no answer within 3 seconds, is a failure and bunq tries again.
   bunqme_tab_result_inquiry:
     post:
-      summary: bunq.me tab payment
+      summary: BUNQME_TAB_RESULT_INQUIRY
       description: |
+        Use it to know when a person pays a bunq.me tab of the user. bunq sends it to the owner of the tab.
+
         A bunq.me tab result inquiry is a payment that a person made to a bunq.me tab. bunq sends this webhook to the owner of the tab.
 
         The `object` field holds one key: `BunqMeTabResultInquiry`.
@@ -16097,8 +16123,10 @@ webhooks:
           description: Return 200, 201, 202 or 204 to confirm receipt. Any other status, or no answer within 3 seconds, is a failure and bunq tries again.
   bunqme_tab_result_response:
     post:
-      summary: bunq.me tab payment by the payer
+      summary: BUNQME_TAB_RESULT_RESPONSE
       description: |
+        Use it to know when the user pays a bunq.me tab. bunq sends it to the payer.
+
         A bunq.me tab result response is the payer side of a payment to a bunq.me tab. bunq sends this webhook to the payer.
 
         The `object` field holds one key: `BunqMeTabResultResponse`.
@@ -16163,8 +16191,10 @@ webhooks:
           description: Return 200, 201, 202 or 204 to confirm receipt. Any other status, or no answer within 3 seconds, is a failure and bunq tries again.
   bunqme_fundraiser:
     post:
-      summary: bunq.me fundraiser payment
+      summary: BUNQME_FUNDRAISER
       description: |
+        Use it to know when a person pays through the bunq.me fundraiser profile of the user.
+
         A bunq.me fundraiser profile is a personal bunq.me page that a person can pay through. bunq sends this webhook when a person pays through the profile.
 
         The `object` field holds one key: `BunqMeFundraiserResult`.
@@ -16229,8 +16259,10 @@ webhooks:
           description: Return 200, 201, 202 or 204 to confirm receipt. Any other status, or no answer within 3 seconds, is a failure and bunq tries again.
   billing:
     post:
-      summary: Invoice
+      summary: BILLING
       description: |
+        Use it to know when bunq gets the payment of an invoice.
+
         An invoice is a bill from bunq to the user. bunq sends this webhook when bunq gets the payment of an invoice.
 
         The `object` field holds one key: `Invoice`.
@@ -16327,8 +16359,10 @@ webhooks:
           description: Return 200, 201, 202 or 204 to confirm receipt. Any other status, or no answer within 3 seconds, is a failure and bunq tries again.
   tax_collection:
     post:
-      summary: Tax collection
+      summary: TAX_COLLECTION
       description: |
+        Use it to know when bunq takes a tax from the account, for example the Italian stamp duty.
+
         A tax collection is a tax that bunq takes from the account for a tax authority, for example the Italian stamp duty (purpose `IT_STAMP_DUTY`). bunq sends this webhook when it takes the tax.
 
         The `object` field holds one key: `TaxCollection`.
@@ -16420,8 +16454,10 @@ webhooks:
           description: Return 200, 201, 202 or 204 to confirm receipt. Any other status, or no answer within 3 seconds, is a failure and bunq tries again.
   share:
     post:
-      summary: Account share invite
+      summary: SHARE
       description: |
+        Use it to follow the access of an employee to a company account. bunq sends one webhook for each account in the invite.
+
         A share invite gives a different user access to a monetary account. A company uses it to give employees access to company accounts, with `share-invite-monetary-account-batch-inquiry`. bunq sends this webhook for each monetary account in the invite, when the invite changes.
 
         The `object` field holds the key `ShareInviteBankInquiry`.
@@ -16761,8 +16797,10 @@ webhooks:
           description: Return 200, 201, 202 or 204 to confirm receipt. Any other status, or no answer within 3 seconds, is a failure and bunq tries again.
   mastercard_identity_check:
     post:
-      summary: 3D Secure challenge
+      summary: MASTERCARD_IDENTITY_CHECK
       description: |
+        Use it to know when a 3D Secure challenge waits for the approval of the user, and when it ends.
+
         A Mastercard Identity Check challenge (3D Secure) asks the user to approve an online card payment. bunq sends this webhook when the challenge changes. To approve or reject the challenge, use the challenge request endpoints.
 
         The `object` field holds one key: `MasterCardIdentityCheckChallengeRequest`.
@@ -16897,8 +16935,10 @@ webhooks:
           description: Return 200, 201, 202 or 204 to confirm receipt. Any other status, or no answer within 3 seconds, is a failure and bunq tries again.
   partner_user_provision:
     post:
-      summary: Partner user provision
+      summary: PARTNER_USER_PROVISION
       description: |
+        Use it to follow a provision that you created. bunq sends it each time the provision changes, for example when `status`, `sub_status` or `action_required` changes.
+
         A partner user provision is the process that creates a user for a partner. bunq sends this webhook to the partner each time the provision changes. Register the webhook on your own partner user.
 
         The `object` field holds one key: `PartnerUserProvision`.
@@ -17019,8 +17059,10 @@ webhooks:
           description: Return 200, 201, 202 or 204 to confirm receipt. Any other status, or no answer within 3 seconds, is a failure and bunq tries again.
   user_information_inquiry:
     post:
-      summary: User information inquiry
+      summary: USER_INFORMATION_INQUIRY
       description: |
+        Use it to know when bunq asks the user for more information, for example for a compliance check, and when the inquiry is closed.
+
         A user information inquiry is a request from bunq to the user for more information, for example for a compliance check. bunq sends this webhook when the inquiry changes.
 
         The `object` field holds one key: `UserInformationInquiry`.
@@ -17859,8 +17901,10 @@ webhooks:
           description: Return 200, 201, 202 or 204 to confirm receipt. Any other status, or no answer within 3 seconds, is a failure and bunq tries again.
   user_onboarding:
     post:
-      summary: User onboarding
+      summary: USER_ONBOARDING
       description: |
+        Use it to follow the onboarding of a provisioned user. It tells you when the user must do an action.
+
         The user onboarding shows the progress of the onboarding of a provisioned user. bunq sends this webhook for a user with a provision that has the `USER_VERIFIED` product.
 
         The `object` field holds one key: `UserOnboarding`.
