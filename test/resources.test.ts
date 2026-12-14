@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "child_process";
-import { ALL_RESOURCE, ResourceNotFoundError, URI_SPEC_PARTNER_API, readResource } from "../src/resources.ts";
+import { ALL_RESOURCE, ResourceNotFoundError, URI_GUIDE_KYC_REQUIREMENTS, URI_SPEC_PARTNER_API, readResource } from "../src/resources.ts";
 
 test("every listed resource has text", () => {
   for (const resource of ALL_RESOURCE) {
@@ -14,6 +14,15 @@ test("every listed resource has text", () => {
 
 test("the spec resource is the OpenAPI file of the repository", () => {
   assert.match(readResource(URI_SPEC_PARTNER_API).text, /^openapi: /m);
+});
+
+test("the KYC guide lists employment status for each country that needs it", () => {
+  const allRowEmploymentStatus = readResource(URI_GUIDE_KYC_REQUIREMENTS)
+    .text.split("\n")
+    .filter((line) => line.startsWith("| ") && line.includes("mployment status"))
+    .map((line) => line.split("|")[1].trim());
+
+  assert.deepEqual(allRowEmploymentStatus, ["Spain", "Italy", "Belgium", "Ireland"]);
 });
 
 test("an unknown resource is not found", () => {

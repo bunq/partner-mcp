@@ -15,6 +15,7 @@ Order of the flow
 1. create_provision, then get_provision until the status is ACTIVE.
 2. create_user_session for the provisioned user.
 3. Onboarding: set_address_main, set_address_postal, update_user_person, set_tax_resident, set_nationality, set_employment_status, start_identity_verification. Read list_user_onboardings to see what is still open: action_required USER means the user or you must act, SYSTEM means bunq is busy, BLOCKED means another user (for example a director) must finish verification first, NONE means no action is open.
+   Employment status is mandatory for a user who lives in Spain, Italy, Belgium or Ireland: call set_employment_status before start_identity_verification. A user who moves to one of these countries must also give it. For the other extra items per country, read bunq://guide/kyc-requirements.
    A user with status RECOVERY has overdue mandatory information: complete the open onboarding steps to get the user out of it.
    When a user seems stuck, call get_user_status: it says what blocks the user and which tool to call next.
    get_user shows the user with its onboarding, addresses and freeze state in one call.
@@ -40,6 +41,7 @@ Webhooks
 - list_notification_failures with the id of your UserCompany lists the failed deliveries for all your users. retry_notification_failures sends up to 100 of them again.
 
 More detail
+- Read bunq://guide/kyc-requirements for the countries where a user can sign up, the accepted ID documents, the tax number, and the extra items per country of residence.
 - Read the resources bunq://guide/device-signature and bunq://guide/device-encryption for the device rules, bunq://reference/enums for every status and type value, and bunq://spec/partner-api for every request and response shape.
 
 Errors

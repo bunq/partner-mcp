@@ -6625,7 +6625,9 @@ paths:
       - User Management
       summary: Set Employment Status
       description: |
-        Set the employment status of a provisioned user.
+        Set the employment status of a provisioned user. This is the onboarding fulfillment `EMPLOYMENT_STATUS`.
+
+        The employment status is mandatory for a user who lives in Spain, Italy, Belgium or Ireland. A user who moves to one of these countries must also give it.
       security:
       - SessionAuth: []
       - ClientSignature: []
