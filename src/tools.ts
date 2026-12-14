@@ -570,7 +570,9 @@ export const TOOLS = [
   {
     name: "set_employment_status",
     description:
-      "Sets the employment status of a provisioned user (an onboarding fulfilment).",
+      "Sets the employment status of a provisioned user (the onboarding fulfillment EMPLOYMENT_STATUS). " +
+      "Mandatory for a user who lives in Spain, Italy, Belgium or Ireland, and for a user who moves to one of these countries. " +
+      "Ask the user for the value; do not guess it. See bunq://guide/kyc-requirements.",
     inputSchema: {
       type: "object",
       properties: {

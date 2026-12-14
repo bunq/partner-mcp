@@ -1,5 +1,5 @@
 // ─── MCP resources ───────────────────────────────────────────────────────────
-// Read-only documents for the AI client: the partner guide, two device guides,
+// Read-only documents for the AI client: the partner guide, two device guides, the KYC requirements,
 // and the OpenAPI spec of the partner API, read from the repository at request time.
 
 import { readFileSync } from "fs";
@@ -13,6 +13,7 @@ const PATH_ENUMS = new URL("../partner-enums.json", import.meta.url);
 export const URI_GUIDE_PARTNER = "bunq://guide/partner";
 export const URI_GUIDE_DEVICE_SIGNATURE = "bunq://guide/device-signature";
 export const URI_GUIDE_DEVICE_ENCRYPTION = "bunq://guide/device-encryption";
+export const URI_GUIDE_KYC_REQUIREMENTS = "bunq://guide/kyc-requirements";
 export const URI_SPEC_PARTNER_API = "bunq://spec/partner-api";
 export const URI_REFERENCE_ENUMS = "bunq://reference/enums";
 
@@ -68,6 +69,54 @@ Why on the device
 - The card number must reach only the user's device, not your backend. Your backend passes the encrypted body to the device.
 `;
 
+export const GUIDE_KYC_REQUIREMENTS = `# KYC requirements for a provisioned person
+
+Countries
+- Sign-up is allowed for residents of NL, DE, FR, IT, BE, ES, IE, AT, PT, RO, MT, FI, SE, BG, EE, GR, HR, CZ, SI, HU, SK, CY, DK, LU, PL, LV and LT.
+- The core markets are NL, DE, FR, IT, BE, ES, IE, AT, PT and PL.
+- The main address must be in the EEA.
+
+Items for every person
+- To be verified: name and date of birth (update_user_person), email (create_provision), terms of service, main address (set_address_main), postal address (set_address_postal), and identity verification (start_identity_verification). The identity verification asks for the nationality; set_nationality sets it.
+- To become active: a phone number as well (create_provision).
+
+Accepted ID documents
+- Issued in the EU: passport, ID card, driving license or residence permit.
+- Issued outside the EU: a passport from one of about 34 listed countries, for example US, CA, CH, UK, NO, BR, IN, CN and UA. An ID card only from the UK or Ukraine. A driving license only from the UK.
+- bunq rejects an Italian ID card with a number that starts with "A".
+
+Tax number (TIN)
+- A TIN of the country of residence is mandatory, unless the user has an exemption. Send it with set_tax_resident.
+- The user has 90 days. Reminders start on day 60. When the deadline passes, the user goes to status RECOVERY.
+- Local names: BSN (NL), Steuer-ID (DE), Codice Fiscale (IT), DNI (ES), NIF (PT), PPS (IE), PESEL (PL).
+
+Extra items per country of residence
+bunq can switch most of these on or off, so some are possibly not live now. get_user_onboarding shows the items that are open for the user.
+
+| Country | Extra items |
+|---|---|
+| Spain | Employment status, the TIN directly after the identity verification, and a signed contract. Video identification is optional. |
+| Italy | Source of income, employment status, and occupation (when employed or self-employed). Also a signed Italian contract and video identification. Only Italian nationals must give the TIN at this step. |
+| Belgium | Place of birth (always on) and employment status. |
+| Ireland | Employment status. |
+| Germany | Place of birth and a scan of the ID chip with the phone (NFC). |
+| Austria | A scan of the ID chip (NFC). |
+| Portugal | Place of birth and a signed contract. |
+| France | A signed contract. |
+| Netherlands | No extra items. bunq checks the address against PostNL data. |
+| Other sign-up countries | Only the items for every person. |
+
+- ID renewal is mandatory for residents of Spain and France, and for Russian and Belarusian nationals.
+- Employment status: set_employment_status. A user who moves to Spain, Belgium or Ireland must also give it.
+- This MCP has no tool for the place of birth, the contract, the NFC scan or the video identification. When one of these is open, get_user_onboarding shows it.
+
+Contract signing in Spain, Portugal and France
+- An adult with a main address in one of these countries signs the bunq contract digitally. A business customer can also sign.
+- All three countries use the same contract: the main bunq contract under Dutch law. There is no local contract per country.
+- The user must have a confirmed phone number.
+- Spain and Portugal use a Qualified Electronic Signature (QES), the highest legal level in the EU. France uses an Advanced Electronic Signature (AES), one level below QES.
+`;
+
 export interface ResourceDefinition {
   readonly uri: string;
   readonly name: string;
@@ -92,6 +141,12 @@ export const ALL_RESOURCE: readonly ResourceDefinition[] = [
     uri: URI_GUIDE_DEVICE_ENCRYPTION,
     name: "Device encryption",
     description: "How the device decrypts the card read and the card number: AES-256-CBC, the RSA-encrypted key, and the HMAC.",
+    mimeType: MIME_TYPE_MARKDOWN,
+  },
+  {
+    uri: URI_GUIDE_KYC_REQUIREMENTS,
+    name: "KYC requirements",
+    description: "Sign-up countries, accepted ID documents, the tax number, and the extra onboarding items per country of residence, such as employment status.",
     mimeType: MIME_TYPE_MARKDOWN,
   },
   {
@@ -130,6 +185,8 @@ function determineResourceText(uri: string): string {
     return GUIDE_DEVICE_SIGNATURE;
   } else if (uri === URI_GUIDE_DEVICE_ENCRYPTION) {
     return GUIDE_DEVICE_ENCRYPTION;
+  } else if (uri === URI_GUIDE_KYC_REQUIREMENTS) {
+    return GUIDE_KYC_REQUIREMENTS;
   } else if (uri === URI_REFERENCE_ENUMS) {
     return renderReferenceEnums(JSON.parse(readFileSync(PATH_ENUMS, "utf8")));
   } else if (uri === URI_SPEC_PARTNER_API) {

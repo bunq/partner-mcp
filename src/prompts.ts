@@ -96,6 +96,7 @@ function determineTextOnboardUser(args: Record<string, unknown>): string {
 3. As soon as it is ACTIVE, call create_user_session with the provision_id. Keep the user_id that it returns; use it for every next step.
 4. Call get_user_status. For each blocking step, do what it says:
    - Ask me for the address, the personal details, the tax residence, the nationality and the employment status. Do not make up any of these.
+   - The employment status is mandatory when the user lives in Spain, Italy, Belgium or Ireland. Read bunq://guide/kyc-requirements for the other extra items of the country of residence.
    - Then call set_address_main, set_address_postal (only when it differs), update_user_person, set_tax_resident, set_nationality and set_employment_status.
    - Call start_identity_verification. The identity check runs in the user's app with the Incode SDK; tell me what to pass to the app.
 5. Call get_user_status again. action_required SYSTEM means bunq is checking: tell me the waiting message and stop until I ask again. action_required BLOCKED means another user, for example a director, must finish verification first: tell me, and stop. action_required USER means a step is still open.

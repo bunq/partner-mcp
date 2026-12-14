@@ -40,3 +40,11 @@ test("the instructions explain the webhooks and name every webhook tool", () => 
     assert.ok(INSTRUCTIONS.includes(name), `${name} is missing in the instructions`);
   }
 });
+
+test("the instructions and the tool say where employment status is mandatory", () => {
+  const toolEmploymentStatusSet = TOOLS.find((t) => t.name === "set_employment_status");
+
+  assert.match(INSTRUCTIONS, /Employment status is mandatory for a user who lives in Spain, Italy, Belgium or Ireland/);
+  assert.match(INSTRUCTIONS, /bunq:\/\/guide\/kyc-requirements/);
+  assert.match(toolEmploymentStatusSet?.description ?? "", /Spain, Italy, Belgium or Ireland/);
+});
