@@ -63,8 +63,10 @@ export const TOOLS = [
         },
         products: {
           type: "array",
-          items: { type: "string", enum: ["USER_VERIFIED", "USER_ANONYMOUS_TRANSACTION_AUDIT"] },
-          description: "Products to provision. Defaults to ['USER_VERIFIED'].",
+          items: { type: "string", enum: ["USER_VERIFIED", "USER_ANONYMOUS_TRANSACTION_AUDIT", "KYC_RELIANCE"] },
+          description:
+            "Products to provision. Defaults to ['USER_VERIFIED']. KYC_RELIANCE (bunq relies on your KYC) " +
+            "needs USER_VERIFIED in the same list, and bunq must enable it for you.",
           default: ["USER_VERIFIED"],
         },
         user_verified_type: {
@@ -456,9 +458,11 @@ export const TOOLS = [
   {
     name: "start_identity_verification",
     description:
-      "Creates an identity verification session using the Incode SDK. Returns a session ID. " +
-      "Follow up with get_identity_verification to obtain the SDK token, pass it to the Incode " +
-      "SDK, then call submit_identity_verification once the SDK flow completes.",
+      "Creates an identity verification session. Returns a session ID. With provider INCODE, follow up " +
+      "with get_identity_verification to obtain the SDK token, pass it to the Incode SDK, then call " +
+      "submit_identity_verification once the SDK flow completes. With provider PARTNER (KYC reliance, " +
+      "needs the KYC_RELIANCE product on the provision), call create_kyc_reliance_report next, then " +
+      "submit_identity_verification.",
     inputSchema: {
       type: "object",
       properties: {
@@ -471,9 +475,9 @@ export const TOOLS = [
         },
         provider: {
           type: "string",
-          enum: ["INCODE"],
+          enum: ["INCODE", "PARTNER"],
           default: "INCODE",
-          description: "Identity verification provider.",
+          description: "Identity verification provider. PARTNER relies on your own KYC.",
         },
       },
       required: ["user_id"],
@@ -505,6 +509,34 @@ export const TOOLS = [
         session_id: { type: "number", description: "ID of the identity verification session." },
       },
       required: ["user_id", "session_id"],
+    },
+  },
+  {
+    name: "create_kyc_reliance_report",
+    description:
+      "Sends the identity document from your own KYC for a session with provider PARTNER (KYC reliance). " +
+      "The session must have status CREATED and can have one report only. Call " +
+      "submit_identity_verification next; bunq then checks the document in the background.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        user_id: { type: "number", description: DESCRIPTION_USER_ID },
+        session_id: { type: "number", description: "ID of the identity verification session with provider PARTNER." },
+        document_type: { type: "string", description: "Type of the identity document (e.g. PASSPORT, IDENTITY_CARD)." },
+        document_number: { type: "string", description: "Number of the identity document." },
+        document_country_of_issuance: { type: "string", description: "ISO 3166-1 alpha-2 code of the issuing country." },
+        document_issuing_authority: { type: "string", description: "Government agency that issued the document." },
+        document_expiry_date: { type: "string", description: "Last day the document is valid (YYYY-MM-DD)." },
+      },
+      required: [
+        "user_id",
+        "session_id",
+        "document_type",
+        "document_number",
+        "document_country_of_issuance",
+        "document_issuing_authority",
+        "document_expiry_date",
+      ],
     },
   },
   {
