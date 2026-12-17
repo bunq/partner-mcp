@@ -277,8 +277,8 @@ components:
           example: "VERIFICATION"
         provider:
           type: string
-          description: The provider of the identity check.
-          enum: [ONFIDO, IDNOW, INCODE]
+          description: The provider of the identity check. `PARTNER` for a KYC reliance check with the document that you sent.
+          enum: [ONFIDO, IDNOW, INCODE, PARTNER]
           example: "INCODE"
         result:
           type: string
@@ -790,7 +790,7 @@ components:
           type: array
           items:
             type: string
-            enum: [USER_ANONYMOUS_TRANSACTION_AUDIT, USER_VERIFIED]
+            enum: [USER_ANONYMOUS_TRANSACTION_AUDIT, USER_VERIFIED, KYC_RELIANCE]
           example: ["USER_VERIFIED"]
         label_user:
           description: The label of the provisioned user. Null until bunq created the user.
@@ -4873,6 +4873,9 @@ paths:
 
         **Available Products:**
         - `USER_VERIFIED`: A verified user with accounts and cards. The user completes the onboarding.
+        - `KYC_RELIANCE`: bunq relies on your KYC. You send the identity document of the user, and the user does not do the
+          Incode check. Send it together with `USER_VERIFIED`. bunq must enable this product for you first. See
+          **Create KYC Reliance Report**.
         - `USER_ANONYMOUS_TRANSACTION_AUDIT`: A user for whom you report the transactions at your company with POST
           /partner-audit-transaction (crypto partners). The user gets no onboarding and no monetary account. Send
           `date_of_birth` and `country_of_residence`.
@@ -4947,7 +4950,7 @@ paths:
                   description: Products to provision
                   items:
                     type: string
-                    enum: [USER_ANONYMOUS_TRANSACTION_AUDIT, USER_VERIFIED]
+                    enum: [USER_ANONYMOUS_TRANSACTION_AUDIT, USER_VERIFIED, KYC_RELIANCE]
                   example: ["USER_VERIFIED"]
                 date_of_birth:
                   type: string
@@ -5052,6 +5055,18 @@ paths:
                     Error:
                     - error_description: "Missing required field \"products\"."
                       error_description_translated: "Missing required field \"products\"."
+                product_not_eligible:
+                  summary: A product that bunq did not enable for you
+                  value:
+                    Error:
+                    - error_description: Partner is not eligible for the requested products. Please contact support.
+                      error_description_translated: Partner is not eligible for the requested products. Please contact support.
+                kyc_reliance_without_user_verified:
+                  summary: KYC_RELIANCE without USER_VERIFIED
+                  value:
+                    Error:
+                    - error_description: "Product \"USER_VERIFIED\" is required for product \"KYC_RELIANCE\"."
+                      error_description_translated: "Product \"USER_VERIFIED\" is required for product \"KYC_RELIANCE\"."
               schema:
                 $ref: '#/components/schemas/Error'
     get:
@@ -5524,10 +5539,10 @@ paths:
                     - `TOKEN_RESET_REQUESTED`: Ask for a new credential token. bunq blocks the current credential. Not allowed for PARTNER_USER_COMPANY.
                 products:
                   type: array
-                  description: The new list of products. It replaces the current list. It cannot be empty or equal to the current list.
+                  description: The new list of products. It replaces the current list. It cannot be empty or equal to the current list. Each product must be enabled for you. `KYC_RELIANCE` needs `USER_VERIFIED` in the same list.
                   items:
                     type: string
-                    enum: [USER_ANONYMOUS_TRANSACTION_AUDIT, USER_VERIFIED]
+                    enum: [USER_ANONYMOUS_TRANSACTION_AUDIT, USER_VERIFIED, KYC_RELIANCE]
                   example: ["USER_VERIFIED", "USER_ANONYMOUS_TRANSACTION_AUDIT"]
       responses:
         '200':
@@ -5565,6 +5580,18 @@ paths:
                     Error:
                     - error_description: "Cancel is not allowed: close the company partner user provision of this director first."
                       error_description_translated: "Cancel is not allowed: close the company partner user provision of this director first."
+                product_not_eligible:
+                  summary: A product that bunq did not enable for you
+                  value:
+                    Error:
+                    - error_description: Partner is not eligible for the requested products. Please contact support.
+                      error_description_translated: Partner is not eligible for the requested products. Please contact support.
+                kyc_reliance_without_user_verified:
+                  summary: KYC_RELIANCE without USER_VERIFIED
+                  value:
+                    Error:
+                    - error_description: "Product \"USER_VERIFIED\" is required for product \"KYC_RELIANCE\"."
+                      error_description_translated: "Product \"USER_VERIFIED\" is required for product \"KYC_RELIANCE\"."
               schema:
                 $ref: '#/components/schemas/Error'
 
@@ -6818,7 +6845,12 @@ paths:
       - User Management
       summary: Start Identity Verification
       description: |
-        Start an identity verification session for a provisioned user. Only the INCODE provider is supported. Read the session to get the token for the Incode SDK.
+        Start an identity verification session for a provisioned user.
+
+        - `INCODE`: the user does the Incode check. Read the session to get the token for the Incode SDK.
+        - `PARTNER`: bunq relies on your KYC. The provision must have the `KYC_RELIANCE` product, and the purpose must be
+          `VERIFICATION`. Then add the identity document with
+          **Create KYC Reliance Report** and submit the session.
       security:
       - SessionAuth: []
       - ClientSignature: []
@@ -6848,11 +6880,16 @@ paths:
                 value:
                   purpose: VERIFICATION
                   provider: INCODE
+              partner:
+                summary: Identity verification with your own KYC (KYC_RELIANCE)
+                value:
+                  purpose: VERIFICATION
+                  provider: PARTNER
             schema:
               type: object
               properties:
                 purpose: {type: string, example: VERIFICATION}
-                provider: {type: string, enum: [INCODE], example: INCODE}
+                provider: {type: string, enum: [INCODE, PARTNER], example: INCODE, description: "`PARTNER` needs the `KYC_RELIANCE` product on the provision."}
       responses:
         '200':
           description: Session created
@@ -6876,6 +6913,13 @@ paths:
           description: Bad request
           content:
             application/json:
+              examples:
+                kyc_reliance_missing:
+                  summary: Provider PARTNER without the KYC_RELIANCE product
+                  value:
+                    Error:
+                    - error_description: The partner user provision does not have the KYC reliance product.
+                      error_description_translated: The partner user provision does not have the KYC reliance product.
               schema:
                 $ref: '#/components/schemas/Error'
     get:
@@ -6933,6 +6977,25 @@ paths:
                               anyOf:
                               - $ref: '#/components/schemas/IdentityVerificationResult'
                               - type: 'null'
+                        IdentityVerificationSessionPartner:
+                          type: object
+                          description: A session with provider PARTNER (KYC reliance). It has no token and no Incode fields.
+                          properties:
+                            id: {type: integer, example: 1}
+                            created: {type: string, example: "2024-01-01 12:00:00.000000"}
+                            updated: {type: string, example: "2024-01-01 12:00:00.000000"}
+                            purpose: {type: string, example: VERIFICATION}
+                            applicant_identifier_external: {type: 'null'}
+                            session_identifier_external: {type: 'null'}
+                            country: {type: string, example: NL}
+                            status: {type: string, enum: [CREATED, SUBMITTED, PROCESSED, CANCELLED, FAILED, EXPIRED], example: CREATED, description: "PROCESSED, FAILED and EXPIRED are final."}
+                            token: {type: 'null'}
+                            url_api: {type: 'null'}
+                            should_record_session: {type: boolean, example: false}
+                            result:
+                              anyOf:
+                              - $ref: '#/components/schemas/IdentityVerificationResult'
+                              - type: 'null'
         '400':
           description: Bad request
           content:
@@ -6946,7 +7009,7 @@ paths:
       - User Management
       summary: Get Identity Verification
       description: |
-        Get an identity verification session, including the Incode token and status.
+        Get an identity verification session, including the status. An INCODE session holds the token for the Incode SDK.
       security:
       - SessionAuth: []
       - ClientSignature: []
@@ -6993,6 +7056,23 @@ paths:
                         token: "<token>"
                         url_api: "https://demo-api.incodesmile.com/0/"
                         should_record_session: true
+                        result: null
+                partner_created:
+                  summary: "Session with provider PARTNER (KYC reliance) in status CREATED"
+                  value:
+                    Response:
+                    - IdentityVerificationSessionPartner:
+                        id: 2
+                        created: "2026-01-01 12:00:00.000000"
+                        updated: "2026-01-01 12:00:00.000000"
+                        purpose: VERIFICATION
+                        applicant_identifier_external: null
+                        session_identifier_external: null
+                        country: NL
+                        status: CREATED
+                        token: null
+                        url_api: null
+                        should_record_session: false
                         result: null
                 processed:
                   summary: "Session in status PROCESSED, with the identity verification result"
@@ -7057,6 +7137,25 @@ paths:
                               anyOf:
                               - $ref: '#/components/schemas/IdentityVerificationResult'
                               - type: 'null'
+                        IdentityVerificationSessionPartner:
+                          type: object
+                          description: A session with provider PARTNER (KYC reliance). It has no token and no Incode fields.
+                          properties:
+                            id: {type: integer, example: 1}
+                            created: {type: string, example: "2024-01-01 12:00:00.000000"}
+                            updated: {type: string, example: "2024-01-01 12:00:00.000000"}
+                            purpose: {type: string, example: VERIFICATION}
+                            applicant_identifier_external: {type: 'null'}
+                            session_identifier_external: {type: 'null'}
+                            country: {type: string, example: NL}
+                            status: {type: string, enum: [CREATED, SUBMITTED, PROCESSED, CANCELLED, FAILED, EXPIRED], example: CREATED, description: "PROCESSED, FAILED and EXPIRED are final."}
+                            token: {type: 'null'}
+                            url_api: {type: 'null'}
+                            should_record_session: {type: boolean, example: false}
+                            result:
+                              anyOf:
+                              - $ref: '#/components/schemas/IdentityVerificationResult'
+                              - type: 'null'
         '400':
           description: Bad request
           content:
@@ -7068,7 +7167,10 @@ paths:
       - User Management
       summary: Submit Identity Verification
       description: |
-        Submit (or cancel) an identity verification session after the user finished the Incode flow.
+        Submit (or cancel) an identity verification session. For INCODE, submit after the user finished the Incode flow.
+        For PARTNER, submit after you created the report with
+        **Create KYC Reliance Report**. bunq then
+        checks the document in the background. Read the session to get the result.
       security:
       - SessionAuth: []
       - ClientSignature: []
@@ -7100,7 +7202,7 @@ paths:
           application/json:
             examples:
               submit:
-                summary: Submit the session after the Incode flow
+                summary: Submit the session after the Incode flow or after the KYC reliance report
                 value:
                   status: SUBMITTED
             schema:
@@ -7131,6 +7233,121 @@ paths:
           description: Bad request
           content:
             application/json:
+              examples:
+                partner_report_missing:
+                  summary: Submit of a PARTNER session without a report
+                  value:
+                    Error:
+                    - error_description: No identity verification partner report has been submitted for this session.
+                      error_description_translated: No identity verification partner report has been submitted for this session.
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /user/{userId}/identity-verification-session/{sessionId}/identity-verification-report-partner:
+    post:
+      tags:
+      - User Management
+      summary: Create KYC Reliance Report
+      description: |
+        Send the identity document that the user gave you during your own KYC. bunq relies on your KYC and does not
+        ask the user for the Incode check.
+
+        1. Create the provision with the products `USER_VERIFIED` and `KYC_RELIANCE`.
+        2. Start a session with `provider: PARTNER` and `purpose: VERIFICATION`.
+        3. Create the report with this endpoint. The session must have status `CREATED`, and it can have one report only.
+        4. Submit the session with status `SUBMITTED`.
+
+        bunq then checks the document in the background. When the check passes, the identity verification of the user
+        is done. A document that is expired gives a failed result.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        description: ID of the provisioned user.
+        schema:
+          type: integer
+      - name: sessionId
+        in: path
+        required: true
+        description: ID of the identity verification session with provider PARTNER.
+        schema:
+          type: integer
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            examples:
+              passport:
+                summary: Passport
+                value:
+                  document_type: PASSPORT
+                  document_number: "<document-number>"
+                  document_country_of_issuance: NL
+                  document_issuing_authority: Noord-Holland
+                  document_expiry_date: "2031-05-20"
+            schema:
+              type: object
+              required: [document_type, document_number, document_country_of_issuance, document_issuing_authority, document_expiry_date]
+              properties:
+                document_type: {type: string, example: PASSPORT, description: "The type of the identity document, for example PASSPORT or IDENTITY_CARD."}
+                document_number: {type: string, example: "NXC1234AB", description: The number of the identity document.}
+                document_country_of_issuance: {type: string, example: NL, description: ISO 3166-1 alpha-2 code of the country that issued the document.}
+                document_issuing_authority: {type: string, example: Noord-Holland, description: The government agency that issued the document.}
+                document_expiry_date: {type: string, format: date, example: "2031-05-20", description: The last day that the document is valid.}
+      responses:
+        '200':
+          description: Report created
+          content:
+            application/json:
+              examples:
+                created:
+                  summary: Report created
+                  value:
+                    Response:
+                    - Id:
+                        id: 1
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/IdObject'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              examples:
+                not_partner_session:
+                  summary: The session does not have provider PARTNER
+                  value:
+                    Error:
+                    - error_description: The identity verification session is not a partner session.
+                      error_description_translated: The identity verification session is not a partner session.
+                status_invalid:
+                  summary: The session does not have status CREATED
+                  value:
+                    Error:
+                    - error_description: The identity verification session must have status "CREATED" to add a report.
+                      error_description_translated: The identity verification session must have status "CREATED" to add a report.
+                already_exists:
+                  summary: The session already has a report
+                  value:
+                    Error:
+                    - error_description: The identity verification session already has a report.
+                      error_description_translated: The identity verification session already has a report.
               schema:
                 $ref: '#/components/schemas/Error'
 

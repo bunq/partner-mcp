@@ -158,6 +158,19 @@ export const OPERATIONS: Record<string, Operation> = {
     scope: "user",
     body: () => ({ status: "SUBMITTED" }),
   },
+  create_kyc_reliance_report: {
+    method: "POST",
+    path: "/user/{user_id}/identity-verification-session/{session_id}/identity-verification-report-partner",
+    scope: "user",
+    body: (a) =>
+      pick(a, [
+        "document_type",
+        "document_number",
+        "document_country_of_issuance",
+        "document_issuing_authority",
+        "document_expiry_date",
+      ]),
+  },
   link_document_identification: {
     method: "POST",
     path: "/user/{user_id}/document-identification",
