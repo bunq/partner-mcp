@@ -522,7 +522,11 @@ export const TOOLS = [
       properties: {
         user_id: { type: "number", description: DESCRIPTION_USER_ID },
         session_id: { type: "number", description: "ID of the identity verification session with provider PARTNER." },
-        document_type: { type: "string", description: "Type of the identity document (e.g. PASSPORT, IDENTITY_CARD)." },
+        document_type: {
+          type: "string",
+          enum: ["PASSPORT", "IDENTITY_CARD", "DRIVERS_LICENSE", "RESIDENCE_PERMIT"],
+          description: "Type of the identity document.",
+        },
         document_number: { type: "string", description: "Number of the identity document." },
         document_country_of_issuance: { type: "string", description: "ISO 3166-1 alpha-2 code of the issuing country." },
         document_issuing_authority: { type: "string", description: "Government agency that issued the document." },

@@ -7301,8 +7301,15 @@ paths:
               type: object
               required: [document_type, document_number, document_country_of_issuance, document_issuing_authority, document_expiry_date]
               properties:
-                document_type: {type: string, example: PASSPORT, description: "The type of the identity document, for example PASSPORT or IDENTITY_CARD."}
-                document_number: {type: string, example: "NXC1234AB", description: The number of the identity document.}
+                document_type:
+                  type: string
+                  enum: [PASSPORT, IDENTITY_CARD, DRIVERS_LICENSE, RESIDENCE_PERMIT]
+                  example: PASSPORT
+                  description: The type of the identity document.
+                document_number:
+                  type: string
+                  example: "NXC1234AB"
+                  description: The number of the identity document. bunq checks the format of the number for the document type and the issuing country. A wrong format gives a 400.
                 document_country_of_issuance: {type: string, example: NL, description: ISO 3166-1 alpha-2 code of the country that issued the document.}
                 document_issuing_authority: {type: string, example: Noord-Holland, description: The government agency that issued the document.}
                 document_expiry_date: {type: string, format: date, example: "2031-05-20", description: The last day that the document is valid.}
