@@ -7258,7 +7258,7 @@ paths:
         4. Submit the session with status `SUBMITTED`.
 
         bunq then checks the document in the background. When the check passes, the identity verification of the user
-        is done. A document that is expired gives a failed result.
+        is done. bunq does not accept a document that is expired.
       security:
       - SessionAuth: []
       - ClientSignature: []
@@ -7336,6 +7336,12 @@ paths:
                     Error:
                     - error_description: The identity verification session is not a partner session.
                       error_description_translated: The identity verification session is not a partner session.
+                not_owned:
+                  summary: The session belongs to another provision
+                  value:
+                    Error:
+                    - error_description: The identity verification session does not belong to this partner.
+                      error_description_translated: The identity verification session does not belong to this partner.
                 status_invalid:
                   summary: The session does not have status CREATED
                   value:
