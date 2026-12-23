@@ -484,8 +484,9 @@ components:
       type: object
       description: |
         A statement export of a monetary account. A CAMT053 statement has the object type
-        `ExportStatementCamt053`, with `statement_number` and `schema_version` and without
-        `regional_format`. All other formats have the object type `CustomerStatement`.
+        `ExportStatementCamt053`. All other formats have the object type `CustomerStatement`.
+        Some fields are only in one format: `regional_format` in CSV, `statement_number` in
+        MT940 and CAMT053, `include_attachment` in PDF, and `schema_version` in CAMT053.
       properties:
         id:
           type: integer
@@ -519,18 +520,21 @@ components:
           enum: [CSV, MT940, PDF, CAMT053]
           example: "CSV"
         regional_format:
-          type:
-          - string
-          - 'null'
-          enum: [UK_US, EUROPEAN, null]
+          type: string
+          enum: [UK_US, EUROPEAN]
           example: "EUROPEAN"
-          description: The regional format of a CSV statement. Not in a CAMT053 statement.
+          description: Only in a CSV statement. The regional format of the statement.
         statement_number:
           type: integer
           example: 1
-          description: Only in a CAMT053 statement. The statement number, unique per monetary account.
+          description: Only in an MT940 or CAMT053 statement. The statement number, unique per monetary account.
+        include_attachment:
+          type: boolean
+          example: false
+          description: Only in a PDF statement. True when the statement includes the attachments of the transactions.
         schema_version:
           type: string
+          enum: [V02]
           example: "V02"
           description: Only in a CAMT053 statement. The version of the camt.053 schema.
         alias_monetary_account:
@@ -10156,7 +10160,19 @@ paths:
                 - Id:
                     id: 239
         '400':
-          description: Bad request. For example, a field is missing or has a value that is not allowed.
+          description: |
+            Bad request. For example, a field is missing, a value is not allowed, or the start date
+            is not before the end date.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                Error:
+                - error_description: "The start date \"2026-12-23\" is not before the end date \"2026-12-16\"."
+                  error_description_translated: "The start date \"2026-12-23\" is not before the end date \"2026-12-16\"."
+        '404':
+          description: The monetary account is not found, for example because you used your own session.
           content:
             application/json:
               schema:
@@ -10229,6 +10245,12 @@ paths:
                   future_url: "/v1/user/{userId}/monetary-account/{accountId}/customer-statement?newer_id=239"
                   newer_url:
                   older_url:
+        '404':
+          description: The monetary account is not found, for example because you used your own session.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 
   /user/{userId}/monetary-account/{accountId}/customer-statement/{statementId}:
     get:
@@ -10287,7 +10309,7 @@ paths:
                           $ref: '#/components/schemas/CustomerStatement'
               examples:
                 csv:
-                  summary: CSV, MT940, or PDF statement
+                  summary: CSV statement (MT940 and PDF have the same object type)
                   value:
                     Response:
                     - CustomerStatement:
@@ -10337,8 +10359,8 @@ paths:
       summary: Download Statement File
       description: |
         Download the file of a statement. The response is the raw file, not JSON: CSV, MT940 text,
-        PDF, or camt.053 XML, in the format of the statement. Download it only when the statement
-        `status` is `COMPLETED`.
+        PDF, or camt.053 XML, in the format of the statement. The `Content-Type` header gives the
+        type of the file. Download it only when the statement `status` is `COMPLETED`.
       security:
       - SessionAuth: []
       - ClientSignature: []
@@ -10371,9 +10393,9 @@ paths:
       - *id008
       responses:
         '200':
-          description: The raw statement file.
+          description: The raw statement file. The `Content-Type` header gives the type of the file.
           content:
-            application/octet-stream:
+            '*/*':
               schema:
                 type: string
                 format: binary
