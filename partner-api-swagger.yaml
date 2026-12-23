@@ -480,6 +480,80 @@ components:
                   type: string
                   example: "EUR"
 
+    CustomerStatement:
+      type: object
+      description: |
+        A statement export of a monetary account. A CAMT053 statement has the object type
+        `ExportStatementCamt053`, with `statement_number` and `schema_version` and without
+        `regional_format`. All other formats have the object type `CustomerStatement`.
+      properties:
+        id:
+          type: integer
+          example: 239
+          description: The ID of the statement.
+        created:
+          type: string
+          format: date-time
+          example: "2026-12-23 00:39:36.607068"
+        updated:
+          type: string
+          format: date-time
+          example: "2026-12-23 00:39:36.607068"
+        date_start:
+          type: string
+          format: date
+          example: "2026-12-16"
+          description: The first date of the transactions in the statement.
+        date_end:
+          type: string
+          format: date
+          example: "2026-12-23"
+          description: The last date of the transactions in the statement.
+        status:
+          type: string
+          enum: [IN_PROGRESS, COMPLETED, FAILED, DELETED]
+          example: "COMPLETED"
+          description: The status of the statement. Download the file only when the status is `COMPLETED`.
+        statement_format:
+          type: string
+          enum: [CSV, MT940, PDF, CAMT053]
+          example: "CSV"
+        regional_format:
+          type:
+          - string
+          - 'null'
+          enum: [UK_US, EUROPEAN, null]
+          example: "EUROPEAN"
+          description: The regional format of a CSV statement. Not in a CAMT053 statement.
+        statement_number:
+          type: integer
+          example: 1
+          description: Only in a CAMT053 statement. The statement number, unique per monetary account.
+        schema_version:
+          type: string
+          example: "V02"
+          description: Only in a CAMT053 statement. The version of the camt.053 schema.
+        alias_monetary_account:
+          type: object
+          description: The monetary account of the statement.
+          properties:
+            iban:
+              type: string
+              example: "NL14BUNQ2025105673"
+            is_light:
+              type: boolean
+              example: false
+            display_name:
+              type: string
+              example: "John Doe"
+            avatar:
+              type: object
+            label_user:
+              $ref: '#/components/schemas/UserLabel'
+            country:
+              type: string
+              example: "NL"
+
     UserAddress:
       type: object
       properties:
@@ -9981,6 +10055,332 @@ paths:
                         currency: "EUR"
         '404':
           description: Internal transfer not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /user/{userId}/monetary-account/{accountId}/customer-statement:
+    post:
+      tags:
+      - Account Management
+      summary: Create Statement
+      description: |
+        Create a statement of a monetary account of a provisioned user, in CSV, MT940, PDF, or
+        CAMT053. This call needs no device signature of the user.
+
+        The response gives the ID of the statement. Get the statement until its `status` is
+        `COMPLETED`, then download the file with **Download Statement File**.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID of the provisioned user.
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID of the monetary account of the provisioned user.
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      - $ref: '#/components/parameters/BunqClientIdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - statement_format
+              - date_start
+              - date_end
+              properties:
+                statement_format:
+                  type: string
+                  enum: [CSV, MT940, PDF, CAMT053]
+                  example: "CSV"
+                  description: The file format of the statement.
+                date_start:
+                  type: string
+                  format: date
+                  example: "2026-12-16"
+                  description: The first date of the transactions in the statement (`YYYY-MM-DD`).
+                date_end:
+                  type: string
+                  format: date
+                  example: "2026-12-23"
+                  description: The last date of the transactions in the statement (`YYYY-MM-DD`).
+                regional_format:
+                  type: string
+                  enum: [UK_US, EUROPEAN]
+                  example: "EUROPEAN"
+                  description: Required for CSV. `UK_US` separates the values with a comma, `EUROPEAN` with a semicolon.
+                include_attachment:
+                  type: boolean
+                  example: false
+                  description: Only for PDF. Adds the attachments of the transactions, such as scanned receipts.
+            example:
+              statement_format: "CSV"
+              date_start: "2026-12-16"
+              date_end: "2026-12-23"
+              regional_format: "EUROPEAN"
+      responses:
+        '200':
+          description: Statement created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        Id:
+                          $ref: '#/components/schemas/Id'
+              example:
+                Response:
+                - Id:
+                    id: 239
+        '400':
+          description: Bad request. For example, a field is missing or has a value that is not allowed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    get:
+      tags:
+      - Account Management
+      summary: List Statements
+      description: List the statements of a monetary account of a provisioned user.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID of the provisioned user.
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID of the monetary account of the provisioned user.
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      responses:
+        '200':
+          description: List of statements. A CAMT053 statement has the object type `ExportStatementCamt053`.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        CustomerStatement:
+                          $ref: '#/components/schemas/CustomerStatement'
+                        ExportStatementCamt053:
+                          $ref: '#/components/schemas/CustomerStatement'
+                  Pagination:
+                    $ref: '#/components/schemas/Pagination'
+              example:
+                Response:
+                - CustomerStatement:
+                    id: 239
+                    created: "2026-12-23 00:39:36.607068"
+                    updated: "2026-12-23 00:39:36.607068"
+                    date_start: "2026-12-16"
+                    date_end: "2026-12-23"
+                    status: "COMPLETED"
+                    alias_monetary_account:
+                      iban: "NL14BUNQ2025105673"
+                      is_light: false
+                      display_name: "John Doe"
+                      country: "NL"
+                    regional_format: "EUROPEAN"
+                    statement_format: "CSV"
+                Pagination:
+                  future_url: "/v1/user/{userId}/monetary-account/{accountId}/customer-statement?newer_id=239"
+                  newer_url:
+                  older_url:
+
+  /user/{userId}/monetary-account/{accountId}/customer-statement/{statementId}:
+    get:
+      tags:
+      - Account Management
+      summary: Get Statement
+      description: |
+        Get one statement of a monetary account of a provisioned user. A CAMT053 statement has the
+        object type `ExportStatementCamt053`. All other formats have the object type `CustomerStatement`.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID of the provisioned user.
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID of the monetary account of the provisioned user.
+      - name: statementId
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID of the statement (the ID that the create call returned).
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      responses:
+        '200':
+          description: Statement details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Response:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        CustomerStatement:
+                          $ref: '#/components/schemas/CustomerStatement'
+                        ExportStatementCamt053:
+                          $ref: '#/components/schemas/CustomerStatement'
+              examples:
+                csv:
+                  summary: CSV, MT940, or PDF statement
+                  value:
+                    Response:
+                    - CustomerStatement:
+                        id: 239
+                        created: "2026-12-23 00:39:36.607068"
+                        updated: "2026-12-23 00:39:36.607068"
+                        date_start: "2026-12-16"
+                        date_end: "2026-12-23"
+                        status: "COMPLETED"
+                        alias_monetary_account:
+                          iban: "NL14BUNQ2025105673"
+                          is_light: false
+                          display_name: "John Doe"
+                          country: "NL"
+                        regional_format: "EUROPEAN"
+                        statement_format: "CSV"
+                camt053:
+                  summary: CAMT053 statement
+                  value:
+                    Response:
+                    - ExportStatementCamt053:
+                        id: 242
+                        created: "2026-12-23 00:39:48.874814"
+                        updated: "2026-12-23 00:39:48.874814"
+                        date_start: "2026-12-16"
+                        date_end: "2026-12-23"
+                        status: "COMPLETED"
+                        alias_monetary_account:
+                          iban: "NL14BUNQ2025105673"
+                          is_light: false
+                          display_name: "John Doe"
+                          country: "NL"
+                        statement_number: 1
+                        schema_version: "V02"
+                        statement_format: "CAMT053"
+        '404':
+          description: Statement not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /user/{userId}/monetary-account/{accountId}/customer-statement/{statementId}/content:
+    get:
+      tags:
+      - Account Management
+      summary: Download Statement File
+      description: |
+        Download the file of a statement. The response is the raw file, not JSON: CSV, MT940 text,
+        PDF, or camt.053 XML, in the format of the statement. Download it only when the statement
+        `status` is `COMPLETED`.
+      security:
+      - SessionAuth: []
+      - ClientSignature: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID of the provisioned user.
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID of the monetary account of the provisioned user.
+      - name: statementId
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: ID of the statement.
+      - *id001
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      responses:
+        '200':
+          description: The raw statement file.
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+              example: |
+                "Date";"Interest Date";"Amount";"Account";"Counterparty";"Name";"Description"
+        '404':
+          description: Statement not found
           content:
             application/json:
               schema:
