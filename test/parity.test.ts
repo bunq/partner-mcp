@@ -40,7 +40,10 @@ const TOOL_CUSTOM_OPERATION: Record<string, string | null> = {
 };
 
 /** Swagger operations that have no tool yet. Remove an entry when its tool is added. */
-const KNOWN_GAP_TOOL = new Set<string>([]);
+const KNOWN_GAP_TOOL = new Set<string>([
+  // The response is a raw file (CSV, MT940, PDF, XML); the client parses only JSON.
+  "GET /user/{}/monetary-account/{}/customer-statement/{}/content",
+]);
 
 /** Tool operations that the swagger does not document yet. Remove an entry when the path is added. */
 const KNOWN_GAP_SWAGGER = new Set<string>([]);

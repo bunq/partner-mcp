@@ -1348,6 +1348,25 @@
       ]
     },
     {
+      "path": "/user/{id}/monetary-account/{id}/customer-statement",
+      "direction": "response",
+      "field": "status",
+      "values": [
+        {
+          "value": "IN_PROGRESS"
+        },
+        {
+          "value": "COMPLETED"
+        },
+        {
+          "value": "FAILED"
+        },
+        {
+          "value": "DELETED"
+        }
+      ]
+    },
+    {
       "path": "/user/{id}/monetary-account/{id}/partner-transfer-internal",
       "direction": "response",
       "field": "payment.sub_type",

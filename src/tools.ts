@@ -1047,6 +1047,69 @@ export const TOOLS = [
     },
   },
 
+  // ── Statements ──────────────────────────────────────────────────────────────
+  {
+    name: "create_statement",
+    description:
+      "Creates a statement of a monetary account of a provisioned user (customer-statement), in CSV, " +
+      "MT940, PDF, or CAMT053. Needs no device signature of the user. Returns the ID of the statement. " +
+      "Call get_statement until its status is COMPLETED. The file download (customer-statement/{id}/content) " +
+      "returns a raw file, which this MCP cannot fetch: call that endpoint with your own HTTP client.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        user_id: { type: "number", description: DESCRIPTION_USER_ID },
+        account_id: { type: "number", description: "Monetary account ID of the provisioned user." },
+        statement_format: { type: "string", enum: ["CSV", "MT940", "PDF", "CAMT053"], description: "File format." },
+        date_start: { type: "string", description: "First date of the transactions (YYYY-MM-DD)." },
+        date_end: { type: "string", description: "Last date of the transactions (YYYY-MM-DD)." },
+        regional_format: {
+          type: "string",
+          enum: ["UK_US", "EUROPEAN"],
+          description: "Required for CSV. UK_US uses a comma, EUROPEAN a semicolon as separator.",
+        },
+        include_attachment: {
+          type: "boolean",
+          description: "Only for PDF. Adds the attachments of the transactions, such as scanned receipts.",
+        },
+        idempotency_key: {
+          type: "string",
+          description:
+            "Optional. A unique value for this request, sent as X-Bunq-Client-Idempotency-Key. When a call " +
+            "times out or fails with a 5xx, call again with the SAME value: bunq then runs it only once.",
+        },
+      },
+      required: ["user_id", "account_id", "statement_format", "date_start", "date_end"],
+    },
+  },
+  {
+    name: "get_statement",
+    description:
+      "Gets one statement of a monetary account of a provisioned user. A CAMT053 statement has the " +
+      "object type ExportStatementCamt053; the other formats have CustomerStatement.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        user_id: { type: "number", description: DESCRIPTION_USER_ID },
+        account_id: { type: "number", description: "Monetary account ID of the provisioned user." },
+        statement_id: { type: "number", description: "ID of the statement (returned by create_statement)." },
+      },
+      required: ["user_id", "account_id", "statement_id"],
+    },
+  },
+  {
+    name: "list_statements",
+    description: "Lists the statements of a monetary account of a provisioned user.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        user_id: { type: "number", description: DESCRIPTION_USER_ID },
+        account_id: { type: "number", description: "Monetary account ID of the provisioned user." },
+      },
+      required: ["user_id", "account_id"],
+    },
+  },
+
   // ── bunq.me Tabs ────────────────────────────────────────────────────────────
   {
     name: "create_bunqme_tab",

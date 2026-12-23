@@ -262,6 +262,24 @@ export const OPERATIONS: Record<string, Operation> = {
     scope: "user",
   },
 
+  // Statements
+  create_statement: {
+    method: "POST",
+    path: "/user/{user_id}/monetary-account/{account_id}/customer-statement",
+    scope: "user",
+    body: (a) => pick(a, ["statement_format", "date_start", "date_end", "regional_format", "include_attachment"]),
+  },
+  get_statement: {
+    method: "GET",
+    path: "/user/{user_id}/monetary-account/{account_id}/customer-statement/{statement_id}",
+    scope: "user",
+  },
+  list_statements: {
+    method: "GET",
+    path: "/user/{user_id}/monetary-account/{account_id}/customer-statement",
+    scope: "user",
+  },
+
   // bunq.me tabs
   create_bunqme_tab: {
     method: "POST",
